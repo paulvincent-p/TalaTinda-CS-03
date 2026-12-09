@@ -1,0 +1,24 @@
+{
+  "name": "talatinda",
+  "version": "1.0.0",
+  "description": "TalaTinda: sari-sari store inventory and credit (utang) ledger. Bawat Tinda, May Tala.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "prestart": "npm install",
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js",
+    "test": "node --test",
+    "seed": "node src/db/seed.js",
+    "test:slop": "node --test test/contract/checkout.contract.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0"
+  }
+}

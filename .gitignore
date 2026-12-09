@@ -1,0 +1,11 @@
+node_modules/
+.env
+data/*.db
+data/*.db-*
+data/uploads/*
+!data/uploads/.gitkeep
+exports/*.csv
+logs/
+coverage/
+.DS_Store
+Thumbs.db
