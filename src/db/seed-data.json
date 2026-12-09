@@ -1,0 +1,32 @@
+{
+  "firstNames": ["Maria", "Jose", "Ana", "Pedro", "Luz", "Ramon", "Carmen", "Juan", "Rosa", "Eduardo", "Teresa", "Miguel", "Elena", "Ricardo", "Gloria", "Antonio", "Lourdes", "Fernando", "Cristina", "Roberto", "Nena", "Jun", "Liza", "Rey", "Mila", "Dante", "Aida", "Noel", "Cora", "Berto"],
+  "lastNames": ["Santos", "Reyes", "Cruz", "Bautista", "Ocampo", "Garcia", "Mendoza", "Torres", "Flores", "Villanueva", "Ramos", "Aquino", "Castillo", "Dela Cruz", "Navarro", "Pascual", "Salazar", "Rivera", "Domingo", "Soriano"],
+  "storeNames": ["Aling Nena's Store", "Tindahan ni Mang Jun", "Lola Remy Sari-Sari", "Kuya Rey's Mini Mart", "Ate Liza's Corner Store", "Purok 1 Tindahan", "Bahay Kubo Store", "Barangay Mini Mart", "Mabuhay Sari-Sari", "Tindahan sa Kanto", "Aling Mila's Variety", "Mang Dante's Store", "Santos Family Store", "Reyes Sari-Sari", "Ocampo Mini Mart", "Tindahan ni Tita Cora", "Sulok ng Bayan Store", "Pag-asa Sari-Sari", "Bagong Silang Store", "Luntiang Tindahan"],
+  "purok": ["Purok 1", "Purok 2", "Purok 3", "Purok 4", "Purok 5", "Near the chapel", "Beside the barangay hall", "Along the highway"],
+  "products": [
+    { "name": "Sardines 155g", "category": "Canned Goods", "cost": 18, "price": 22, "threshold": 10 },
+    { "name": "Corned Beef 150g", "category": "Canned Goods", "cost": 38, "price": 45, "threshold": 6 },
+    { "name": "Instant Noodles Pack", "category": "Noodles", "cost": 9, "price": 12, "threshold": 15 },
+    { "name": "Pancit Canton", "category": "Noodles", "cost": 12, "price": 15, "threshold": 12 },
+    { "name": "Bottled Water 500ml", "category": "Drinks", "cost": 8, "price": 12, "threshold": 10 },
+    { "name": "Softdrink Mismo", "category": "Drinks", "cost": 13, "price": 18, "threshold": 8 },
+    { "name": "Coca-Cola 330ml", "category": "Drinks", "cost": 20, "price": 25, "threshold": 8, "barcode": "5449000000996" },
+    { "name": "3-in-1 Coffee Sachet", "category": "Drinks", "cost": 3.5, "price": 5, "threshold": 25 },
+    { "name": "Chichirya (Small)", "category": "Snacks", "cost": 6, "price": 8, "threshold": 10 },
+    { "name": "Biscuit Pack", "category": "Snacks", "cost": 5, "price": 7, "threshold": 10 },
+    { "name": "Nutella 350g", "category": "Snacks", "cost": 190, "price": 225, "threshold": 3, "barcode": "3017620422003" },
+    { "name": "Bar Soap", "category": "Toiletries", "cost": 22, "price": 28, "threshold": 5 },
+    { "name": "Shampoo Sachet", "category": "Toiletries", "cost": 2.5, "price": 4, "threshold": 30 },
+    { "name": "Toothpaste Small", "category": "Toiletries", "cost": 28, "price": 35, "threshold": 4 },
+    { "name": "Soy Sauce 200ml", "category": "Condiments", "cost": 14, "price": 18, "threshold": 5 },
+    { "name": "Vinegar 200ml", "category": "Condiments", "cost": 12, "price": 16, "threshold": 5 },
+    { "name": "Cooking Oil Sachet", "category": "Condiments", "cost": 11, "price": 14, "threshold": 10 },
+    { "name": "Rice (per kilo)", "category": "Rice & Grains", "cost": 46, "price": 54, "threshold": 15 },
+    { "name": "Eggs (each)", "category": "Rice & Grains", "cost": 8, "price": 10, "threshold": 12 },
+    { "name": "Sugar (per 1/4 kilo)", "category": "Rice & Grains", "cost": 14, "price": 18, "threshold": 8 },
+    { "name": "Candy (per piece)", "category": "Snacks", "cost": 0.8, "price": 1, "threshold": 40 },
+    { "name": "Laundry Bar", "category": "Toiletries", "cost": 14, "price": 18, "threshold": 6 },
+    { "name": "Matches", "category": "Condiments", "cost": 3, "price": 5, "threshold": 10 },
+    { "name": "Ice Candy", "category": "Snacks", "cost": 3, "price": 5, "threshold": 10 }
+  ]
+}
