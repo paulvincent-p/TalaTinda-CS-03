@@ -19,6 +19,10 @@ body { margin:0; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
 main { max-width: 1000px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 .page-header { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.5rem; }
 .page-header h1 { margin:0; }
+.header-actions { display:flex; align-items:center; gap:.65rem; flex:none; }
+.back-link { display:inline-flex; align-items:center; justify-content:center; min-height:40px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--ink); padding:.55rem .8rem; font:700 13px/1 system-ui, sans-serif; text-decoration:none; }
+.back-link:hover { background:var(--soft); }
+.back-link:focus-visible { outline:3px solid var(--navy); outline-offset:3px; }
 .theme-toggle { display:inline-flex; align-items:center; gap:.45rem; flex:none; min-height:40px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--ink); padding:.55rem .8rem; font:700 13px/1 system-ui, sans-serif; cursor:pointer; }
 .theme-toggle:hover { background:var(--soft); }
 .theme-toggle:focus-visible { outline:3px solid var(--navy); outline-offset:3px; }
@@ -45,6 +49,10 @@ ol.flow { padding-left:1.25rem; } ol.flow li { margin:.4rem 0; }
 .pipeline .box { flex:1 1 180px; }
 table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-align:left; padding:.5rem .6rem; border-bottom:1px solid var(--line); vertical-align:top; }
 .note { background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:.9rem 1rem; font-size:14px; }
+@media (max-width: 600px) {
+  .page-header { align-items:flex-start; flex-wrap:wrap; }
+  .header-actions { width:100%; justify-content:flex-end; }
+}
 </style>
 <script src="/docs/architecture-theme.js" defer></script>
 </head>
@@ -52,10 +60,13 @@ table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-al
 <main>
 <div class="page-header">
   <h1>TalaTinda · System Architecture</h1>
-  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">
-    <span class="theme-icon" aria-hidden="true">◐</span>
-    <span class="theme-label">Dark mode</span>
-  </button>
+  <div class="header-actions">
+    <a class="back-link" href="/" aria-label="Back to the app">← Back to app</a>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">
+      <span class="theme-icon" aria-hidden="true">◐</span>
+      <span class="theme-label">Dark mode</span>
+    </button>
+  </div>
 </div>
 <p class="sub">TalaTinda is a multi-store inventory, sales and credit (utang) ledger for sari-sari stores. Store owners register a store, add helpers, track stock, record cash and utang sales, collect utang payments (GCash / QR Ph in test mode) and read reports. Built with Node.js, Express and SQLite. Case study CS-03, ELEC 3.</p>
 <div class="legend" role="list" aria-label="Status legend">
