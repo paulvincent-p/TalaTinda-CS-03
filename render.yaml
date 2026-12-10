@@ -1,0 +1,26 @@
+# Render Blueprint: create a Web Service from this repository. Free plan.
+services:
+  - type: web
+    name: talatinda
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: AUTO_SEED
+        value: "true"
+      - key: LOG_TO_FILE
+        value: "false"
+      - key: APP_BASE_URL
+        sync: false   # set to your onrender.com URL after the first deploy
+      - key: PAYMENTS_MODE
+        value: simulate   # or leave blank and add the Xendit test keys below
+      - key: XENDIT_SECRET_KEY
+        sync: false
+      - key: XENDIT_CALLBACK_TOKEN
+        sync: false

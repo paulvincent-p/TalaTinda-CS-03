@@ -1,0 +1,639 @@
+TAP version 13
+# (node:938) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: test/_helpers.js
+ok 1 - test/_helpers.js
+  ---
+  duration_ms: 57.425356
+  type: 'test'
+  ...
+# (node:945) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: REST API
+    # Subtest: GET /api/health returns 200
+    ok 1 - GET /api/health returns 200
+      ---
+      duration_ms: 19.894806
+      type: 'test'
+      ...
+    # Subtest: 401 without a token, 401 with a bad login
+    ok 2 - 401 without a token, 401 with a bad login
+      ---
+      duration_ms: 104.394817
+      type: 'test'
+      ...
+    # Subtest: products: create (201), validation error (400), read, update, not found (404)
+    ok 3 - products: create (201), validation error (400), read, update, not found (404)
+      ---
+      duration_ms: 25.033968
+      type: 'test'
+      ...
+    # Subtest: roles: helpers can read products without cost price but cannot create (403)
+    ok 4 - roles: helpers can read products without cost price but cannot create (403)
+      ---
+      duration_ms: 16.350374
+      type: 'test'
+      ...
+    # Subtest: sales: 201 on success, 409 when stock is short, 400 for bad payment type
+    ok 5 - sales: 201 on success, 409 when stock is short, 400 for bad payment type
+      ---
+      duration_ms: 13.8508
+      type: 'test'
+      ...
+    # Subtest: customers, utang sale, payment and ledger
+    ok 6 - customers, utang sale, payment and ledger
+      ---
+      duration_ms: 29.303154
+      type: 'test'
+      ...
+    # Subtest: another store cannot read this store's data (404, not 200)
+    ok 7 - another store cannot read this store's data (404, not 200)
+      ---
+      duration_ms: 72.785755
+      type: 'test'
+      ...
+    # Subtest: registration: duplicate email 409, weak password 400; invalid JSON 400; unknown route 404
+    ok 8 - registration: duplicate email 409, weak password 400; invalid JSON 400; unknown route 404
+      ---
+      duration_ms: 21.840262
+      type: 'test'
+      ...
+    # Subtest: barcode lookup validates input (400) before any network call
+    ok 9 - barcode lookup validates input (400) before any network call
+      ---
+      duration_ms: 7.116784
+      type: 'test'
+      ...
+    # Subtest: simulated online payment flow through the API
+    ok 10 - simulated online payment flow through the API
+      ---
+      duration_ms: 22.416156
+      type: 'test'
+      ...
+    1..10
+ok 2 - REST API
+  ---
+  duration_ms: 582.413017
+  type: 'suite'
+  ...
+# (node:953) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: authentication
+    # Subtest: login works with the right password only
+    ok 1 - login works with the right password only
+      ---
+      duration_ms: 192.154905
+      type: 'test'
+      ...
+    # Subtest: passwords are stored hashed and tampered tokens are rejected
+    ok 2 - passwords are stored hashed and tampered tokens are rejected
+      ---
+      duration_ms: 134.890232
+      type: 'test'
+      ...
+    # Subtest: registering creates a store, an owner and starter categories
+    ok 3 - registering creates a store, an owner and starter categories
+      ---
+      duration_ms: 170.620515
+      type: 'test'
+      ...
+    # Subtest: registering rejects a duplicate email and a short password
+    ok 4 - registering rejects a duplicate email and a short password
+      ---
+      duration_ms: 162.756771
+      type: 'test'
+      ...
+    # Subtest: deactivated users cannot log in; users cannot edit another store
+    ok 5 - deactivated users cannot log in; users cannot edit another store
+      ---
+      duration_ms: 164.030842
+      type: 'test'
+      ...
+    1..5
+ok 3 - authentication
+  ---
+  duration_ms: 827.841614
+  type: 'suite'
+  ...
+# (node:960) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: lineTotal
+    # Subtest: multiplies price by quantity
+    ok 1 - multiplies price by quantity
+      ---
+      duration_ms: 0.610537
+      type: 'test'
+      ...
+    # Subtest: rejects a quantity below 1
+    ok 2 - rejects a quantity below 1
+      ---
+      duration_ms: 0.511395
+      type: 'test'
+      ...
+    # Subtest: boundary: quantity 1 is allowed, price 0 is allowed
+    ok 3 - boundary: quantity 1 is allowed, price 0 is allowed
+      ---
+      duration_ms: 0.10279
+      type: 'test'
+      ...
+    # Subtest: rejects a negative price
+    ok 4 - rejects a negative price
+      ---
+      duration_ms: 0.107311
+      type: 'test'
+      ...
+    1..4
+ok 4 - lineTotal
+  ---
+  duration_ms: 2.317054
+  type: 'suite'
+  ...
+# Subtest: saleTotal
+    # Subtest: adds all lines
+    ok 1 - adds all lines
+      ---
+      duration_ms: 0.16972
+      type: 'test'
+      ...
+    # Subtest: an empty cart totals 0 (boundary)
+    ok 2 - an empty cart totals 0 (boundary)
+      ---
+      duration_ms: 0.07526
+      type: 'test'
+      ...
+    # Subtest: avoids floating point errors
+    ok 3 - avoids floating point errors
+      ---
+      duration_ms: 0.145039
+      type: 'test'
+      ...
+    # Subtest: a bad line rejects the whole sale
+    ok 4 - a bad line rejects the whole sale
+      ---
+      duration_ms: 0.210247
+      type: 'test'
+      ...
+    1..4
+ok 5 - saleTotal
+  ---
+  duration_ms: 0.928846
+  type: 'suite'
+  ...
+# Subtest: profit and rounding
+    # Subtest: profit = (price - cost) x quantity
+    ok 1 - profit = (price - cost) x quantity
+      ---
+      duration_ms: 0.189702
+      type: 'test'
+      ...
+    # Subtest: selling below cost gives a negative profit
+    ok 2 - selling below cost gives a negative profit
+      ---
+      duration_ms: 0.217471
+      type: 'test'
+      ...
+    # Subtest: round2 keeps two decimals
+    ok 3 - round2 keeps two decimals
+      ---
+      duration_ms: 0.076226
+      type: 'test'
+      ...
+    1..3
+ok 6 - profit and rounding
+  ---
+  duration_ms: 0.69778
+  type: 'suite'
+  ...
+# Subtest: isLowStock
+    # Subtest: below the threshold is low
+    ok 1 - below the threshold is low
+      ---
+      duration_ms: 0.088822
+      type: 'test'
+      ...
+    # Subtest: well above the threshold is fine
+    ok 2 - well above the threshold is fine
+      ---
+      duration_ms: 0.053276
+      type: 'test'
+      ...
+    # Subtest: boundary: exactly AT the threshold is low
+    ok 3 - boundary: exactly AT the threshold is low
+      ---
+      duration_ms: 0.046916
+      type: 'test'
+      ...
+    1..3
+ok 7 - isLowStock
+  ---
+  duration_ms: 0.278658
+  type: 'suite'
+  ...
+# Subtest: outstandingBalance
+    # Subtest: charges minus payments (500 owed, 200 paid, then 100 more)
+    ok 1 - charges minus payments (500 owed, 200 paid, then 100 more)
+      ---
+      duration_ms: 0.137489
+      type: 'test'
+      ...
+    # Subtest: no entries means nothing owed (boundary)
+    ok 2 - no entries means nothing owed (boundary)
+      ---
+      duration_ms: 0.057543
+      type: 'test'
+      ...
+    1..2
+ok 8 - outstandingBalance
+  ---
+  duration_ms: 0.318315
+  type: 'suite'
+  ...
+# Subtest: changeDue
+    # Subtest: returns the change
+    ok 1 - returns the change
+      ---
+      duration_ms: 0.085084
+      type: 'test'
+      ...
+    # Subtest: rejects when cash is short
+    ok 2 - rejects when cash is short
+      ---
+      duration_ms: 0.091917
+      type: 'test'
+      ...
+    # Subtest: boundary: exact payment gives 0 change
+    ok 3 - boundary: exact payment gives 0 change
+      ---
+      duration_ms: 0.050453
+      type: 'test'
+      ...
+    1..3
+ok 9 - changeDue
+  ---
+  duration_ms: 0.297749
+  type: 'suite'
+  ...
+# (node:967) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: credit (utang) ledger
+    # Subtest: a credit sale requires a customer
+    ok 1 - a credit sale requires a customer
+      ---
+      duration_ms: 94.27719
+      type: 'test'
+      ...
+    # Subtest: balance = credit charges - payments (partial, then more)
+    ok 2 - balance = credit charges - payments (partial, then more)
+      ---
+      duration_ms: 82.274615
+      type: 'test'
+      ...
+    # Subtest: payments cannot exceed the balance or be zero
+    ok 3 - payments cannot exceed the balance or be zero
+      ---
+      duration_ms: 80.358632
+      type: 'test'
+      ...
+    # Subtest: boundary: paying the exact balance settles the account
+    ok 4 - boundary: paying the exact balance settles the account
+      ---
+      duration_ms: 113.790782
+      type: 'test'
+      ...
+    # Subtest: the ledger shows a running balance, newest first
+    ok 5 - the ledger shows a running balance, newest first
+      ---
+      duration_ms: 121.29031
+      type: 'test'
+      ...
+    # Subtest: a customer with an unpaid balance cannot be archived; another store cannot see them
+    ok 6 - a customer with an unpaid balance cannot be archived; another store cannot see them
+      ---
+      duration_ms: 127.69594
+      type: 'test'
+      ...
+    1..6
+ok 10 - credit (utang) ledger
+  ---
+  duration_ms: 620.96079
+  type: 'suite'
+  ...
+# (node:974) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: product photos
+    # Subtest: a photo can be added and removed (file cleaned up)
+    ok 1 - a photo can be added and removed (file cleaned up)
+      ---
+      duration_ms: 147.051263
+      type: 'test'
+      ...
+    # Subtest: non-images and oversized files are rejected
+    ok 2 - non-images and oversized files are rejected
+      ---
+      duration_ms: 80.341288
+      type: 'test'
+      ...
+    1..2
+ok 11 - product photos
+  ---
+  duration_ms: 228.681539
+  type: 'suite'
+  ...
+# (node:981) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: products and stock
+    # Subtest: low-stock products are flagged at or below the threshold
+    ok 1 - low-stock products are flagged at or below the threshold
+      ---
+      duration_ms: 103.730104
+      type: 'test'
+      ...
+    # Subtest: stock-in increases stock and is logged
+    ok 2 - stock-in increases stock and is logged
+      ---
+      duration_ms: 80.279379
+      type: 'test'
+      ...
+    # Subtest: adjustments need a note and cannot make stock negative
+    ok 3 - adjustments need a note and cannot make stock negative
+      ---
+      duration_ms: 92.058745
+      type: 'test'
+      ...
+    # Subtest: boundary: removing exactly all stock is allowed
+    ok 4 - boundary: removing exactly all stock is allowed
+      ---
+      duration_ms: 97.415584
+      type: 'test'
+      ...
+    # Subtest: products with history are archived, not deleted
+    ok 5 - products with history are archived, not deleted
+      ---
+      duration_ms: 98.499925
+      type: 'test'
+      ...
+    # Subtest: a barcode can only be used once per store
+    ok 6 - a barcode can only be used once per store
+      ---
+      duration_ms: 94.474843
+      type: 'test'
+      ...
+    # Subtest: stores cannot see each other's products
+    ok 7 - stores cannot see each other's products
+      ---
+      duration_ms: 189.656829
+      type: 'test'
+      ...
+    1..7
+ok 12 - products and stock
+  ---
+  duration_ms: 757.331017
+  type: 'suite'
+  ...
+# (node:988) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Open Food Facts lookup (the network is always mocked)
+    # Subtest: resolves with a clean product object
+    ok 1 - resolves with a clean product object
+      ---
+      duration_ms: 1.963288
+      type: 'test'
+      ...
+    # Subtest: uses the cache for a repeated barcode (only one network call)
+    ok 2 - uses the cache for a repeated barcode (only one network call)
+      ---
+      duration_ms: 0.471147
+      type: 'test'
+      ...
+    # Subtest: REJECTS with 404 when the product does not exist
+    ok 3 - REJECTS with 404 when the product does not exist
+      ---
+      duration_ms: 0.585367
+      type: 'test'
+      ...
+    # Subtest: REJECTS with a friendly 502 when the API is down
+    ok 4 - REJECTS with a friendly 502 when the API is down
+      ---
+      duration_ms: 0.429585
+      type: 'test'
+      ...
+    # Subtest: handles rate limiting (429) and bad barcodes without calling the network
+    ok 5 - handles rate limiting (429) and bad barcodes without calling the network
+      ---
+      duration_ms: 0.515684
+      type: 'test'
+      ...
+    # Subtest: works with the global fetch replaced by mock.method()
+    ok 6 - works with the global fetch replaced by mock.method()
+      ---
+      duration_ms: 0.492832
+      type: 'test'
+      ...
+    1..6
+ok 13 - Open Food Facts lookup (the network is always mocked)
+  ---
+  duration_ms: 5.443228
+  type: 'suite'
+  ...
+# (node:995) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: online payments: Xendit TEST mode (provider is mocked)
+    # Subtest: creates an invoice with the amount from the request and stores it as pending
+    ok 1 - creates an invoice with the amount from the request and stores it as pending
+      ---
+      duration_ms: 94.656459
+      type: 'test'
+      ...
+    # Subtest: rejects an amount above the balance and a provider outage
+    ok 2 - rejects an amount above the balance and a provider outage
+      ---
+      duration_ms: 90.250891
+      type: 'test'
+      ...
+    # Subtest: webhook with a wrong token is rejected and changes nothing
+    ok 3 - webhook with a wrong token is rejected and changes nothing
+      ---
+      duration_ms: 85.156519
+      type: 'test'
+      ...
+    # Subtest: a PAID webhook records the payment ONCE even if it is delivered twice
+    ok 4 - a PAID webhook records the payment ONCE even if it is delivered twice
+      ---
+      duration_ms: 81.509779
+      type: 'test'
+      ...
+    # Subtest: an EXPIRED webhook marks the payment expired; an unknown reference is a 404
+    ok 5 - an EXPIRED webhook marks the payment expired; an unknown reference is a 404
+      ---
+      duration_ms: 94.135666
+      type: 'test'
+      ...
+    1..5
+ok 14 - online payments: Xendit TEST mode (provider is mocked)
+  ---
+  duration_ms: 446.734698
+  type: 'suite'
+  ...
+# Subtest: online payments: simulated checkout (no keys)
+    # Subtest: works end to end without any provider
+    ok 1 - works end to end without any provider
+      ---
+      duration_ms: 101.198394
+      type: 'test'
+      ...
+    # Subtest: PAYMENTS_MODE=off disables payments
+    ok 2 - PAYMENTS_MODE=off disables payments
+      ---
+      duration_ms: 97.68774
+      type: 'test'
+      ...
+    1..2
+ok 15 - online payments: simulated checkout (no keys)
+  ---
+  duration_ms: 199.299936
+  type: 'suite'
+  ...
+# (node:1002) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: sales
+    # Subtest: a cash sale totals correctly and deducts stock
+    ok 1 - a cash sale totals correctly and deducts stock
+      ---
+      duration_ms: 112.935565
+      type: 'test'
+      ...
+    # Subtest: a sale exceeding stock is rejected and nothing is saved (rollback)
+    ok 2 - a sale exceeding stock is rejected and nothing is saved (rollback)
+      ---
+      duration_ms: 94.234137
+      type: 'test'
+      ...
+    # Subtest: boundary: selling exactly the remaining stock works
+    ok 3 - boundary: selling exactly the remaining stock works
+      ---
+      duration_ms: 80.654487
+      type: 'test'
+      ...
+    # Subtest: duplicate cart lines are merged before the stock check
+    ok 4 - duplicate cart lines are merged before the stock check
+      ---
+      duration_ms: 94.989417
+      type: 'test'
+      ...
+    # Subtest: the server uses database prices, not client prices
+    ok 5 - the server uses database prices, not client prices
+      ---
+      duration_ms: 93.202537
+      type: 'test'
+      ...
+    # Subtest: a sale for a product of another store is rejected
+    ok 6 - a sale for a product of another store is rejected
+      ---
+      duration_ms: 179.639973
+      type: 'test'
+      ...
+    # Subtest: an event is emitted after a sale (EventEmitter)
+    ok 7 - an event is emitted after a sale (EventEmitter)
+      ---
+      duration_ms: 94.510203
+      type: 'test'
+      ...
+    # Subtest: daily report adds up cash, credit and profit
+    ok 8 - daily report adds up cash, credit and profit
+      ---
+      duration_ms: 81.278059
+      type: 'test'
+      ...
+    1..8
+ok 16 - sales
+  ---
+  duration_ms: 833.044619
+  type: 'suite'
+  ...
+# (node:1009) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: sample data
+    # Subtest: seed creates at least 20 users per role and 20 records in every main table
+    ok 1 - seed creates at least 20 users per role and 20 records in every main table
+      ---
+      duration_ms: 1992.826964
+      type: 'test'
+      ...
+    # Subtest: seed is skipped when data already exists, and passwords are hashed
+    ok 2 - seed is skipped when data already exists, and passwords are hashed
+      ---
+      duration_ms: 1843.085481
+      type: 'test'
+      ...
+    1..2
+ok 17 - sample data
+  ---
+  duration_ms: 3837.068699
+  type: 'suite'
+  ...
+# (node:1020) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: validators
+    # Subtest: str trims and returns text
+    ok 1 - str trims and returns text
+      ---
+      duration_ms: 2.27081
+      type: 'test'
+      ...
+    # Subtest: str rejects empty required text
+    ok 2 - str rejects empty required text
+      ---
+      duration_ms: 0.369922
+      type: 'test'
+      ...
+    # Subtest: str boundary: exactly max length passes, one more fails
+    ok 3 - str boundary: exactly max length passes, one more fails
+      ---
+      duration_ms: 0.173216
+      type: 'test'
+      ...
+    # Subtest: num rounds to 2 decimals and rejects text
+    ok 4 - num rounds to 2 decimals and rejects text
+      ---
+      duration_ms: 0.163129
+      type: 'test'
+      ...
+    # Subtest: num boundary: the minimum itself is allowed
+    ok 5 - num boundary: the minimum itself is allowed
+      ---
+      duration_ms: 0.120356
+      type: 'test'
+      ...
+    # Subtest: int rejects decimals
+    ok 6 - int rejects decimals
+      ---
+      duration_ms: 0.110022
+      type: 'test'
+      ...
+    # Subtest: barcode: valid, empty and invalid
+    ok 7 - barcode: valid, empty and invalid
+      ---
+      duration_ms: 0.180136
+      type: 'test'
+      ...
+    # Subtest: email and password rules
+    ok 8 - email and password rules
+      ---
+      duration_ms: 0.449681
+      type: 'test'
+      ...
+    1..8
+ok 18 - validators
+  ---
+  duration_ms: 4.934145
+  type: 'suite'
+  ...
+1..18
+# tests 81
+# suites 17
+# pass 81
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9382.026054
