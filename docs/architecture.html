@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TalaTinda · System Architecture</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --card:#fff; --soft:#FFF9ED; --ink:#17202B; --mute:#536171; --line:#E5E8EC; --navy:#19365B;
+  --live:#2f6c49; --live-bg:#e3f1e8; --inactive:#6f5200; --inactive-bg:#fdf0c2; --sim:#1d4f91; --sim-bg:#e0ebf8; --plan:#536171; --plan-bg:#eceff3; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0e1621; --card:#152233; --soft:#1a2a3f; --ink:#e8edf3; --mute:#a3b0c0; --line:#2a3a50; --navy:#9fc0ee;
+  --live:#7fd1a0; --live-bg:#183626; --inactive:#f5d676; --inactive-bg:#3b3212; --sim:#9cc4f5; --sim-bg:#18304d; --plan:#b4bfcc; --plan-bg:#24303f; } }
+* { box-sizing: border-box; }
+body { margin:0; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+main { max-width: 1000px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+h1 { color:var(--navy); font-size: 28px; margin: 0 0 .5rem; }
+h2 { color:var(--navy); font-size: 20px; margin: 2.5rem 0 1rem; }
+h3 { font-size: 15px; margin: 0 0 .35rem; }
+p { margin: .4rem 0; }
+a { color: var(--navy); }
+.sub { color: var(--mute); max-width: 70ch; }
+.legend { display:flex; flex-wrap:wrap; gap:.6rem 1.25rem; margin-top:1rem; padding:.9rem 1rem; background:var(--soft); border:1px solid var(--line); border-radius:12px; font-size:14px; }
+.chip { display:inline-block; padding:.05rem .6rem; border-radius:999px; font-size:12px; font-weight:700; }
+.live { background:var(--live-bg); color:var(--live); } .inactive { background:var(--inactive-bg); color:var(--inactive); }
+.simulated { background:var(--sim-bg); color:var(--sim); } .planned { background:var(--plan-bg); color:var(--plan); }
+.layer { border:1px solid var(--line); border-radius:14px; background:var(--card); padding:1rem; }
+.layer > .title { font-weight:700; color:var(--navy); margin-bottom:.75rem; display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:.75rem; }
+.box { border:1px solid var(--line); border-radius:10px; padding:.7rem .8rem; background:var(--soft); font-size:14px; }
+.box code { font-size:12.5px; word-break:break-word; }
+.link { text-align:center; color:var(--mute); font-size:13px; padding:.45rem 0; }
+.link::before, .link::after { content:" ↓ "; }
+ol.flow { padding-left:1.25rem; } ol.flow li { margin:.4rem 0; }
+.pipeline { display:flex; flex-wrap:wrap; gap:.6rem; align-items:stretch; }
+.pipeline .box { flex:1 1 180px; }
+table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-align:left; padding:.5rem .6rem; border-bottom:1px solid var(--line); vertical-align:top; }
+.note { background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:.9rem 1rem; font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+<h1>TalaTinda · System Architecture</h1>
+<p class="sub">TalaTinda is a multi-store inventory, sales and credit (utang) ledger for sari-sari stores. Store owners register a store, add helpers, track stock, record cash and utang sales, collect utang payments (GCash / QR Ph in test mode) and read reports. Built with Node.js, Express and SQLite. Case study CS-03, ELEC 3.</p>
+<div class="legend" role="list" aria-label="Status legend">
+  <span role="listitem"><span class="chip live">Live</span> built and running</span>
+  <span role="listitem"><span class="chip inactive">Inactive</span> set up but not switched on</span>
+  <span role="listitem"><span class="chip simulated">Simulated</span> stand-in for a real service</span>
+  <span role="listitem"><span class="chip planned">Planned</span> not done yet</span>
+</div>
+
+<h2>Layered architecture</h2>
+<section class="layer" aria-label="Users"><div class="title">Users <span class="chip live">Live</span></div>
+  <div class="grid"><div class="box"><h3>Store owner</h3>Registers a store, manages products, stock, customers, helpers, reports, CSV exports.</div>
+  <div class="box"><h3>Store helper</h3>Records sales, looks up products and customers, records payments. No cost prices, reports or user management.</div></div></section>
+<div class="link">HTTPS · browser</div>
+
+<section class="layer" aria-label="Hosting and delivery"><div class="title">Hosting and delivery</div>
+  <div class="grid"><div class="box"><h3>Render free web service <span class="chip live">Live</span></h3>Start command <code>npm start</code>. Free disk is wiped on restart, so the server re-seeds sample data when the database is empty. <em>Update this status after you deploy.</em></div>
+  <div class="box"><h3>Local machine <span class="chip live">Live</span></h3><code>npm run dev</code> on localhost:3000.</div></div></section>
+<div class="link">HTTPS · static files and JSON</div>
+
+<section class="layer" aria-label="Frontend"><div class="title">Frontend <span class="chip live">Live</span></div>
+  <div class="grid"><div class="box"><h3>Single-page app</h3><code>public/index.html</code>, vanilla JavaScript (<code>ui.js</code>, <code>views.js</code>, <code>app.js</code>), plain CSS design tokens.</div>
+  <div class="box"><h3>Libraries (CDN)</h3>Lucide icons, Chart.js charts, Plus Jakarta Sans font.</div>
+  <div class="box"><h3>Simulated checkout page <span class="chip simulated">Simulated</span></h3><code>public/pay-demo.html</code> plays the payment provider when no Xendit key is set.</div>
+  <div class="box"><h3>Docs pages</h3><a href="/architecture">/architecture</a> and <a href="/compare.html">/compare.html</a>.</div></div></section>
+<div class="link">HTTP · JSON (REST under /api) · Bearer token</div>
+
+<section class="layer" aria-label="Backend"><div class="title">Backend: Node.js 22 + Express (ES Modules) <span class="chip live">Live</span></div>
+  <div class="grid">
+  <div class="box"><h3>Middleware</h3><code>helmet</code>, custom CSP, <code>cors</code>, request logger, <code>express.json()</code>, <code>auth</code>, <code>requireRole</code>, error handler.</div>
+  <div class="box"><h3>Routes</h3><code>src/routes/</code>: auth, products, customers, sales, reports, payments.</div>
+  <div class="box"><h3>Controllers</h3><code>src/controllers/</code>: read the request, call a service, send JSON.</div>
+  <div class="box"><h3>Services</h3><code>src/services/</code>: business rules (<code>calc.js</code>, sales, inventory, credit, reports), Open Food Facts, payments.</div>
+  <div class="box"><h3>Events</h3>EventEmitter (<code>sale:created</code>, <code>stock:low</code>, <code>payment:paid</code>) with fs callback log writes to <code>logs/</code>.</div></div></section>
+<div class="link">SQL · better-sqlite3 (or node:sqlite fallback)</div>
+
+<section class="layer" aria-label="Data"><div class="title">Data: SQLite file <span class="chip live">Live</span></div>
+  <div class="grid">
+  <div class="box"><h3>Accounts</h3><code>stores</code>, <code>users</code> (owner / helper)</div>
+  <div class="box"><h3>Catalogue</h3><code>categories</code>, <code>products</code> (barcode, photo, stock)</div>
+  <div class="box"><h3>Selling</h3><code>sales</code>, <code>sale_items</code>, <code>stock_movements</code></div>
+  <div class="box"><h3>Utang and payments</h3><code>customers</code>, <code>credit_transactions</code>, <code>payments</code>, <code>sale_payment_checkouts</code></div>
+  <div class="box"><h3>Files</h3><code>data/uploads/</code> product photos, <code>exports/</code> CSV reports</div></div>
+  <p class="sub">Every table except <code>stores</code> carries the store, so one store can never read another store's data.</p></section>
+<div class="link">HTTPS · JSON (server side only)</div>
+
+<section class="layer" aria-label="External APIs and payments"><div class="title">External APIs and payments</div>
+  <table><thead><tr><th>Service</th><th>Used for</th><th>Key</th><th>Status</th></tr></thead><tbody>
+  <tr><td>Open Food Facts</td><td>Look up a product name from its barcode (cached 1 hour, 5 second timeout)</td><td>None</td><td><span class="chip live">Live</span></td></tr>
+  <tr><td>Xendit Invoices (GCash, QR Ph), test mode</td><td>Collect utang payments and GCash sales, confirmed by a webhook with a secret callback token</td><td>Test secret key</td><td><span class="chip live">Live</span> in test mode</td></tr>
+  <tr><td>Built-in simulated checkout</td><td>Same flow without any provider account</td><td>None</td><td><span class="chip simulated">Simulated</span></td></tr></tbody></table></section>
+
+<h2>Build and deployment pipeline</h2>
+<div class="pipeline">
+  <div class="box"><h3>1. Local development</h3><code>npm run dev</code>, <code>npm test</code> <span class="chip live">Live</span></div>
+  <div class="box"><h3>2. GitHub</h3>Feature branches and pull requests <span class="chip live">Live</span></div>
+  <div class="box"><h3>3. Render build</h3><code>npm start</code> installs then starts <span class="chip live">Live</span></div>
+  <div class="box"><h3>4. Live URL</h3>Listed in the README and the sign-up sheet <span class="chip live">Live</span></div></div>
+
+<h2>Key runtime flows</h2>
+<div class="grid">
+<section class="layer"><h3>Recording a utang sale</h3><ol class="flow">
+<li>Helper taps products; the browser sends <code>POST /api/sales</code> with product ids and quantities only.</li>
+<li><code>auth</code> checks the token and loads the user and store.</li>
+<li><code>createSale()</code> reads prices and stock from the database for that store.</li>
+<li>If any quantity is above stock, it throws a 409 and nothing is saved.</li>
+<li>One transaction saves the sale, items, stock deductions, stock history and the credit charge.</li>
+<li>After saving, <code>sale:created</code> is emitted and a log line is written; the receipt is returned (201).</li></ol></section>
+<section class="layer"><h3>Collecting an online payment</h3><ol class="flow">
+<li>Owner opens a customer ledger and taps Create payment.</li>
+<li><code>POST /api/payments</code> checks the amount against the database balance.</li>
+<li>The server creates a Xendit invoice (or a simulated one) and stores a pending payment.</li>
+<li>The customer pays on the hosted checkout page (test mode).</li>
+<li>Xendit calls <code>POST /api/payments/webhook/xendit</code>; the callback token is verified first.</li>
+<li><code>markPaid()</code> adds the ledger payment once, even if the webhook arrives twice.</li></ol></section>
+<section class="layer"><h3>Paying a sale with GCash</h3><ol class="flow">
+<li>Helper adds products and chooses GCash; the browser sends only product ids and quantities to <code>POST /api/payments/sales</code>.</li>
+<li>The server prices the cart from the database, checks stock and creates a Xendit invoice (or a simulated one). Nothing is sold or deducted yet.</li>
+<li>The customer pays on the hosted checkout page (test mode).</li>
+<li>The webhook is verified (secret token and paid amount), then <code>markSaleCheckoutPaid()</code> records the sale and deducts stock in one transaction.</li>
+<li>FAILED and EXPIRED checkouts never create a sale. A webhook that arrives twice records the sale once.</li></ol></section>
+<section class="layer"><h3>Looking up a barcode</h3><ol class="flow">
+<li>Owner types a barcode in the product form and taps Look up.</li>
+<li><code>GET /api/lookup/barcode/:code</code> validates the digits.</li>
+<li>The cache is checked first; otherwise Open Food Facts is called with a 5 second timeout.</li>
+<li>Failures (not found, rate limit, network) become friendly JSON errors.</li>
+<li>The form shows the name; the owner confirms it.</li></ol></section>
+</div>
+
+<h2>Limits</h2>
+<div class="note">Real money is never processed: payments are Xendit test mode or the simulated checkout only. Render's free disk is wiped on restart, so data created on the live site is temporary and the sample data is loaded again automatically.</div>
+</main>
+</body>
+</html>

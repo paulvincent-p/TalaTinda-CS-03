@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI slop vs engineered · TalaTinda</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    .compare-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+    .compare-figure { min-width: 0; }
+    .compare-caption { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; flex-wrap: wrap; }
+    .compare-filename { color: var(--mute); font-size: 12px; font-weight: 400; }
+    .compare-shot { display: flex; justify-content: center; padding: .5rem; overflow: hidden; background: #f5f7f9; border: 1px solid var(--line); border-radius: 12px; }
+    .compare-shot img { display: block; width: 100%; height: auto; border-radius: 7px; }
+    .compare-shot.phone img { width: auto; max-width: 100%; max-height: 620px; object-fit: contain; }
+    .table-wrap table.tbl.compare-table { width: 100%; min-width: 850px; table-layout: fixed; font-size: 15px; }
+    .compare-table th, .compare-table td { white-space: normal; vertical-align: top; }
+    .compare-table th { color: var(--ink); background: #e8eef5; border-bottom: 2px solid var(--navy); }
+    .compare-table th:first-child, .compare-table td:first-child { width: 12%; }
+    .compare-table tbody tr:nth-child(even) td { background: #f5f7fa; }
+    .compare-table tbody tr:hover td:first-child { background: #fcfcfd; }
+    @media (max-width: 800px) {
+      .compare-pair { grid-template-columns: 1fr; gap: 1rem; }
+      .compare-shot.phone img { max-height: 560px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">AI slop vs engineered</h1>
+        <p class="text-mute mt-1">Same screen, same screen size. Left: the first AI version accepted as is. Right: the version the group reviewed, redesigned and tested.</p>
+      </div>
+      <a class="btn btn-light" href="/">Back to the app</a>
+    </div>
+
+    <section class="card mb-6">
+      <h2 class="section-title mb-4">Dashboard · desktop</h2>
+      <div class="compare-pair">
+        <figure class="compare-figure">
+          <figcaption class="compare-caption strong mb-2"><span>Before (AI slop)</span><span class="compare-filename">dashboard-before.png</span></figcaption>
+          <div class="compare-shot"><img src="/docs/compare/dashboard-before.png" alt="Dashboard before engineering improvements" data-missing="dashboard-before.png"></div>
+        </figure>
+        <figure class="compare-figure">
+          <figcaption class="compare-caption strong mb-2"><span>After (engineered)</span><span class="compare-filename">dashboard-after.png</span></figcaption>
+          <div class="compare-shot"><img src="/docs/compare/dashboard-after.png" alt="Dashboard after engineering improvements" data-missing="dashboard-after.png"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="card mb-6">
+      <h2 class="section-title mb-4">Login · desktop</h2>
+      <div class="compare-pair">
+        <figure class="compare-figure">
+          <figcaption class="compare-caption strong mb-2"><span>Before (AI slop)</span><span class="compare-filename">login-before.png</span></figcaption>
+          <div class="compare-shot"><img src="/docs/compare/login-before.png" alt="Login page before engineering improvements" data-missing="login-before.png"></div>
+        </figure>
+        <figure class="compare-figure">
+          <figcaption class="compare-caption strong mb-2"><span>After (engineered)</span><span class="compare-filename">login-after.png</span></figcaption>
+          <div class="compare-shot"><img src="/docs/compare/login-after.png" alt="Login page after engineering improvements" data-missing="login-after.png"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="card mb-6">
+      <h2 class="section-title mb-4">Dashboard · phone</h2>
+      <div class="compare-pair">
+        <figure class="compare-figure">
+          <figcaption class="compare-caption strong mb-2"><span>Before (AI slop)</span><span class="compare-filename">dashboard-phone-before.png</span></figcaption>
+          <div class="compare-shot phone"><img src="/docs/compare/dashboard-phone-before.png" alt="Dashboard on phone before engineering improvements" data-missing="dashboard-phone-before.png"></div>
+        </figure>
+        <figure class="compare-figure">
+          <figcaption class="compare-caption strong mb-2"><span>After (engineered)</span><span class="compare-filename">dashboard-phone-after.png</span></figcaption>
+          <div class="compare-shot phone"><img src="/docs/compare/dashboard-phone-after.png" alt="Dashboard on phone after engineering improvements" data-missing="dashboard-phone-after.png"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="card mb-6">
+      <h2 class="section-title mb-4">Login · phone</h2>
+      <div class="compare-pair">
+        <figure class="compare-figure">
+          <figcaption class="compare-caption strong mb-2"><span>Before (AI slop)</span><span class="compare-filename">login-phone-before.png</span></figcaption>
+          <div class="compare-shot phone"><img src="/docs/compare/login-phone-before.png" alt="Login page on phone before engineering improvements" data-missing="login-phone-before.png"></div>
+        </figure>
+        <figure class="compare-figure">
+          <figcaption class="compare-caption strong mb-2"><span>After (engineered)</span><span class="compare-filename">login-phone-after.png</span></figcaption>
+          <div class="compare-shot phone"><img src="/docs/compare/login-phone-after.png" alt="Login page on phone after engineering improvements" data-missing="login-phone-after.png"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title mb-4">Comparison table</h2>
+      <div class="table-wrap">
+        <table class="tbl compare-table">
+          <thead><tr><th scope="col">Area</th><th scope="col">First AI draft</th><th scope="col">Engineered version (this system)</th></tr></thead>
+          <tbody>
+            <tr><td class="strong">Code structure</td><td>The AI put most of the code in a few files.</td><td>Routes, controllers, services, middleware, database and utilities are separate ES modules.</td></tr>
+            <tr><td class="strong">Readability</td><td>The AI repeated code and left parts hard to follow.</td><td>Small reusable functions keep business logic clear; calculations are isolated in <code>calc.js</code>.</td></tr>
+            <tr><td class="strong">Validation</td><td>Forms did not check all information before saving.</td><td>API inputs are validated server-side, with business rules enforced before database writes.</td></tr>
+            <tr><td class="strong">Error handling</td><td>Feedback was unclear when something went wrong.</td><td>Central error middleware returns consistent JSON errors and external-service failures are surfaced clearly.</td></tr>
+            <tr><td class="strong">Security</td><td>Some protections for accounts and store data were missing.</td><td>Scrypt-hashed passwords, signed tokens, role checks, store-scoped queries, and Helmet security headers.</td></tr>
+            <tr><td class="strong">Accessibility</td><td>Form labels were present, but keyboard and screen-reader support was limited.</td><td>Labels, skip link, visible focus styles, keyboard-friendly controls, and reduced-motion support.</td></tr>
+            <tr><td class="strong">Responsiveness</td><td>The dashboard was cut off on a phone, though the sign-in page fit.</td><td>Mobile navigation, two-column KPIs, three-column sale products, and contained table scrolling.</td></tr>
+            <tr><td class="strong">Performance</td><td>Loading totals and external data were not optimized.</td><td>Indexed database queries, browser-side photo resizing, and cached barcode lookups.</td></tr>
+            <tr><td class="strong">Tests</td><td>Important cases, especially errors and permissions, were not covered enough.</td><td>Node.js unit and API tests cover validation, permissions, payments, and core workflows.</td></tr>
+            <tr><td class="strong">Documentation</td><td>Clear notes about how the app works were missing.</td><td>README, architecture page, and API endpoint reference document the system.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="/js/compare.js"></script>
+</body>
+</html>
