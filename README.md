@@ -2,10 +2,10 @@
 
 *Bawat Tinda, May Tala.* A multi-store inventory, sales and credit (utang) ledger for sari-sari stores.
 
-- **Live URL:** https://talatinda.onrender.com
-- **Repository:** https://github.com/pauvincent28-design/TalaTinda-ELEC3
-- **Architecture page:** [/architecture](https://talatinda.onrender.com/architecture) (also in [docs/architecture.html](docs/architecture.html))
-- **Compare page (AI slop vs engineered):** [/compare.html](https://talatinda.onrender.com/compare.html)
+- **Live URL:** https://talatinda-cs-03.onrender.com/
+- **Repository:** https://github.com/paulvincent-p/TalaTinda-CS-03
+- **Architecture page:** [/architecture](https://talatinda-cs-03.onrender.com/architecture) (also in [docs/architecture.html](docs/architecture.html))
+- **Compare page (AI slop vs engineered):** [/compare.html](https://talatinda-cs-03.onrender.com/compare.html)
 - **Case study:** CS-03 Sari-Sari Store Inventory and Utang Ledger (ELEC 3, SY 2026-2027)
 
 > The live site runs on Render's free plan. It sleeps after 15 minutes without visitors and takes about a minute to wake up. Its data is temporary (see section 13).
@@ -144,12 +144,13 @@ Status codes used: 200, 201, 400 (validation), 401 (not logged in), 403 (wrong r
 
 **Payments are test mode only.** Without Xendit keys the app uses a built-in simulated checkout (`/pay-demo.html`), so the whole flow can be shown without any account. Never use real card numbers or live keys. The amount is always read from the database, never from the browser. A GCash sale is recorded only when the paid webhook arrives, and a webhook delivered twice records the sale once.
 
-**Xendit test-mode setup**
-1. Xendit dashboard, switch to **Test mode**.
-2. **Settings > Developers > API Keys > Generate Secret Key** with *Money-in products: Write*. Copy it to `XENDIT_SECRET_KEY`.
-3. Copy the **Webhook verification token** to `XENDIT_CALLBACK_TOKEN`.
-4. **Settings > Webhooks > Invoices paid**: `https://talatinda.onrender.com/api/payments/webhook/xendit`, then **Test & save**.
-5. Set `PAYMENTS_MODE=xendit` on Render.
+**Xendit test-mode setup** (no business verification is needed; test mode uses virtual funds)
+1. Sign up at https://dashboard.xendit.co, verify your email, answer the basic business questions and choose **I'll try Xendit features first** (do not upload documents).
+2. Check the label at the bottom left of the dashboard says **Test Mode** (click the business name to switch).
+3. **Settings > API Keys > Generate Secret Key** with *Money-in products: Write*. Copy it to `XENDIT_SECRET_KEY`.
+4. **Settings > Webhooks > View Webhook Verification Token**. Copy it to `XENDIT_CALLBACK_TOKEN`.
+5. **Settings > Webhooks > Invoices paid**: `https://talatinda-cs-03.onrender.com/api/payments/webhook/xendit`, then **Test & save**.
+6. Set `PAYMENTS_MODE=xendit` on Render and redeploy.
 
 Test barcodes for Open Food Facts: `3017620422003` (Nutella) and `5449000000996` (Coca-Cola).
 
@@ -158,8 +159,8 @@ Test barcodes for Open Food Facts: `3017620422003` (Nutella) and `5449000000996`
 Requires Node.js 22 or newer.
 
 ```bash
-git clone https://github.com/pauvincent28-design/TalaTinda-ELEC3.git
-cd TalaTinda-ELEC3
+git clone https://github.com/paulvincent-p/TalaTinda-CS-03.git
+cd TalaTinda-CS-03
 cp .env.example .env        # Windows: copy .env.example .env
 npm start                   # installs dependencies, then starts the server
 npm run dev                 # local development on http://localhost:3000, restarts on save
@@ -250,14 +251,41 @@ npm test > docs/test-results.txt  # save the output
 
 Latest output: [docs/test-results.txt](docs/test-results.txt).
 
+### Testing failed, expired and abandoned payments
+
+Xendit's test checkout offers a simulated *success*. Failure paths are tested like this:
+
+1. **Abandoned or cancelled:** create a GCash checkout and close the Xendit tab without paying. No sale is recorded and the stock does not change.
+2. **Failed or expired:** copy the `external_id` of a pending checkout (browser DevTools > Network > the `sales` response) and send Xendit's callback yourself:
+
+```bash
+curl -X POST https://talatinda-cs-03.onrender.com/api/payments/webhook/xendit \
+  -H "Content-Type: application/json" -H "x-callback-token: <XENDIT_CALLBACK_TOKEN>" \
+  -d '{"external_id":"<external_id>","status":"FAILED"}'
+```
+
+   The reply is `{"status":"failed"}` (or `expired` for `"status":"EXPIRED"`); no sale is recorded and the stock is unchanged.
+3. **Security cases:** a wrong token returns 401, a `PAID` message with the wrong `paid_amount` returns 409, and a `PAID` message sent twice records the sale once. All of these are also covered by `test/payment.test.js` and `test/extras.test.js`.
+
+
 ## 13. Deployment
 
 Platform: Render free web service. `render.yaml` is included, so the repository can also be deployed as a Blueprint.
 
 1. Push the repository to GitHub.
 2. Render dashboard: **New > Web Service** (or **Blueprint**), pick the repository. Build command `npm install`, start command `npm start`.
-3. Set the environment variables from section 10: `NODE_ENV=production`, `AUTH_SECRET`, `NODE_VERSION=22`, `AUTO_SEED=true`, `LOG_TO_FILE=false`, `APP_BASE_URL`, `PAYMENTS_MODE=xendit` and the two Xendit test values.
+3. Set the environment variables from section 10. These are required: `NODE_ENV=production`, **`AUTH_SECRET`** (a long random string; the app refuses to start without it in production), `NODE_VERSION=22`, `AUTO_SEED=true`, `LOG_TO_FILE=false` and `APP_BASE_URL`. For payments also set `PAYMENTS_MODE=xendit`, `XENDIT_SECRET_KEY` and `XENDIT_CALLBACK_TOKEN`.
 4. After the deploy, open the URL, log in with a test owner, and try a sale, the barcode lookup, an utang payment and a GCash sale.
+
+Troubleshooting a deploy:
+
+| Symptom in the Render log or site | Fix |
+|---|---|
+| `AUTH_SECRET must be set in production` | Add `AUTH_SECRET` in Render > Environment |
+| Build uses a very new Node version | Set `NODE_VERSION=22` |
+| Checkout opens `/pay-demo.html` instead of Xendit | `PAYMENTS_MODE` is `simulate` or the key is missing |
+| Payment stays `pending` | Check the webhook URL and that the token equals `XENDIT_CALLBACK_TOKEN` |
+| Site takes about a minute to load | The free service was asleep; wait and refresh |
 
 Free-tier limits that affect the demo:
 - The service sleeps after 15 minutes without traffic and takes about a minute to wake. Open the site before presenting.
@@ -266,7 +294,7 @@ Free-tier limits that affect the demo:
 
 ## 14. AI slop vs. engineered comparison
 
-Open **[/compare.html](https://talatinda.onrender.com/compare.html)** in the running system. It shows the before and after screenshots (login and dashboard, desktop and phone) from `docs/compare/`.
+Open **[/compare.html](https://talatinda-cs-03.onrender.com/compare.html)** in the running system. It shows the before and after screenshots (login and dashboard, desktop and phone) from `docs/compare/`.
 
 **One feature before and after: checkout.** The unreviewed AI version of the checkout is kept in `ai-slop/` (never deployed). The engineered version is `createSale()` in `src/services/sales.service.js`.
 
@@ -312,15 +340,14 @@ AI tools were used and every file was reviewed, run and tested by the group.
 
 | Name | GitHub username | Role |
 |---|---|---|
-| _Your name_ | [@pauvincent28-design](https://github.com/pauvincent28-design) | _e.g. Project lead, backend_ |
-| _Member name_ | _@github-username_ | _e.g. Frontend and design_ |
-| _Member name_ | _@github-username_ | _e.g. Tests and documentation_ |
-| _Member name_ | _@github-username_ | _e.g. Deployment and payments_ |
+| _Paul Vincent Pavo_ | [@paulvincent-p](https://github.com/paulvincent-p) | _Project lead, backend, Deployment and payments_ |
+| _Mariel Viray_ | [@23ln5124ms-ship-it](https://github.com/23ln5124ms-ship-it)| _Member, Frontend and design_ |
+| _Marie Anthonette Rodrigueza_ | [@Meriyaann] (https://github.com/rodriguezamarieanthonette2004-glitch)| _Member, Tests and documentation_ |
 
 ## Folder structure
 
 ```text
-TalaTinda-ELEC3/
+TalaTinda-CS-03/
 ├── src/
 │   ├── server.js            starts the app (auto-seeds an empty database)
 │   ├── app.js               Express app and middleware order
