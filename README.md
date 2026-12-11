@@ -335,7 +335,7 @@ AI tools were used and every file was reviewed, run and tested by the group.
 |---|---|---|
 | _Paul Vincent Pavo_ | [@paulvincent-p](https://github.com/paulvincent-p) | _Project lead, backend, Deployment and payments_ |
 | _Mariel Viray_ | [@23ln5124ms-ship-it](https://github.com/23ln5124ms-ship-it)| _Member, Frontend and design_ |
-| _Marie Anthonette Rodrigueza_ | [@Meriyaann] (https://github.com/rodriguezamarieanthonette2004-glitch)| _Member, Tests and documentation_ |
+| _Marie Anthonette Rodrigueza_ | [@Meriyaann](https://github.com/rodriguezamarieanthonette2004-glitch)| _Member, Tests and documentation_ |
 
 ## Folder structure
 
