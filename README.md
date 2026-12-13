@@ -166,6 +166,7 @@ npm run dev                 # local development on http://localhost:3000, restar
 npm test                    # unit and API tests
 npm run seed                # (re)load sample data into an EMPTY database
 
+```
 npm start runs npm install first (prestart). On the first start with an empty database the server loads the sample data automatically (AUTO_SEED=true).
 
 ## 10. Environment variables
