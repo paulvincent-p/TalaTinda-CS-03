@@ -1,6 +1,10 @@
 /* views.js: one function per page. Each receives the <main> element. */
-let chart = null;
-function destroyChart() { if (chart) { chart.destroy(); chart = null; } }
+let charts = [], extraCharts = [];
+function destroyChart() {
+  [...charts, ...extraCharts].forEach((instance) => instance.destroy());
+  charts = []; extraCharts = [];
+}
+function destroyReportCharts() { charts.forEach((instance) => instance.destroy()); charts = []; }
 const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
 const payBadge = (t) => t === 'credit' ? `<span class="badge badge-amber">${ic('book-open')}Utang</span>`
@@ -43,9 +47,9 @@ async function viewDashboard(el) {
   const qa = $('#qa-add'); if (qa) qa.onclick = () => { state.openAdd = true; };
   const vl = $('#vlow'); if (vl) vl.onclick = () => { state.lowOnly = true; };
   if (owner && window.Chart) {
-    chart = new Chart($('#c7'), { type: 'bar',
+    charts.push(new Chart($('#c7'), { type: 'bar',
       data: { labels: d.last7.map((x) => x.day.slice(5)), datasets: [{ label: 'Sales (₱)', data: d.last7.map((x) => x.total), backgroundColor: '#19365B', borderRadius: 6, maxBarThickness: 40 }] },
-      options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#E5E8EC' } }, x: { grid: { display: false } } } } });
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#E5E8EC' } }, x: { grid: { display: false } } } } }));
   }
 }
 
@@ -232,15 +236,27 @@ async function viewHistory(el) {
 // ---------- Products ----------
 function productForm(p, cats, onSaved) {
   let imageData; // undefined = unchanged, string = new photo, null = remove
+  let cameraStream = null, scanTimer = null, scanning = false;
+  const stopCamera = () => {
+    scanning = false;
+    clearTimeout(scanTimer);
+    if (cameraStream) cameraStream.getTracks().forEach((track) => track.stop());
+    cameraStream = null;
+    const video = $('#bcvideo', body);
+    if (video) video.srcObject = null;
+    $('#bcscan', body)?.classList.add('hidden');
+  };
   const body = modal(p ? 'Edit product' : 'Add product', `<form id="pf">
     <div class="photo-row mb-6"><div class="photo-prev" id="pprev"></div><div>
       <div class="photo-actions"><input type="file" id="pfile" class="sr-only" accept="image/*"><label for="pfile" class="btn btn-light">${ic('image-plus')}<span id="plabel">Add photo</span></label>
       <button type="button" class="btn btn-light hidden" id="prm">${ic('trash-2')}Remove</button></div>
       <p class="help mt-2">Optional. Photos are resized automatically, so any phone picture works.</p></div></div>
     <div class="grid-form">
-      <div class="field span-2"><label class="lbl" for="pbar">Barcode (optional)</label><div class="row nowrap"><input class="input" id="pbar" name="barcode" inputmode="numeric" maxlength="14" value="${esc(p?.barcode)}" aria-describedby="bcres">
-        <button class="btn btn-light" id="blook" type="button">${ic('scan-search')}Look up</button></div>
-        <p class="help" id="bcres" aria-live="polite">Look up the name from Open Food Facts (free). You can always type it yourself.</p></div>
+      <div class="field span-2"><label class="lbl" for="pbar">Barcode (optional)</label><div class="row barcode-row"><input class="input" id="pbar" name="barcode" inputmode="numeric" maxlength="14" value="${esc(p?.barcode)}" aria-describedby="bcres">
+        <button class="btn btn-light" id="blook" type="button">${ic('scan-search')}Look up</button><button class="btn btn-light" id="bcamera" type="button">${ic('camera')}Scan with camera</button></div>
+        <p class="help" id="bcres" aria-live="polite">Scan a barcode with your camera, or look up a typed code using Open Food Facts.</p>
+        <div class="camera-scanner hidden" id="bcscan"><video id="bcvideo" muted playsinline aria-label="Live camera view for barcode scanning"></video>
+          <div class="row between"><p class="help" id="camstatus" role="status" aria-live="polite">Point the camera at a product barcode.</p><button class="btn btn-light btn-sm" id="bcstop" type="button">${ic('x')}Stop camera</button></div></div></div>
       ${field('Product name', (id, a) => `<input class="input" id="${id}" name="name" required maxlength="120" value="${esc(p?.name)}" ${a}>`, '', 'span-2')}
       <div class="field span-2"><label class="lbl" for="pcat">Category</label><div class="row nowrap"><select class="input" id="pcat" name="category_id"><option value="">No category</option>
         ${cats.map((c) => `<option value="${c.id}" ${p && p.category_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
@@ -251,7 +267,7 @@ function productForm(p, cats, onSaved) {
       ${field('Low-stock alert at', (id, a) => `<input class="input" id="${id}" name="low_stock_threshold" type="number" inputmode="numeric" min="0" step="1" required value="${p ? p.low_stock_threshold : 5}" ${a}>`, 'You will be warned at or below this number.')}
       ${p ? '' : field('Starting stock', (id, a) => `<input class="input" id="${id}" name="initial_stock" type="number" inputmode="numeric" min="0" step="1" value="0" ${a}>`, 'How many you have right now.')}
     </div><p class="form-error" role="alert"></p>
-    <div class="form-actions"><button class="btn btn-light" type="button" id="cx">Cancel</button><button class="btn" type="submit" data-busy="Saving product…">Save product</button></div></form>`, { });
+    <div class="form-actions"><button class="btn btn-light" type="button" id="cx">Cancel</button><button class="btn" type="submit" data-busy="Saving product…">Save product</button></div></form>`, { onClose: stopCamera });
   const f = $('#pf', body);
   const prev = () => {
     const url = imageData === undefined ? p?.image_url : imageData;
@@ -282,6 +298,58 @@ function productForm(p, cats, onSaved) {
       if (!f.name.value.trim()) f.name.value = r.name;
     } catch (err) { out.className = 'help neg'; out.textContent = err.message; }
     finally { btn.disabled = false; btn.innerHTML = ic('scan-search') + 'Look up'; }
+  };
+  $('#bcstop', body).onclick = stopCamera;
+  $('#bcamera', body).onclick = async () => {
+    const status = $('#camstatus', body), scanner = $('#bcscan', body), video = $('#bcvideo', body);
+    if (!window.BarcodeDetector) {
+      status.className = 'help neg'; status.textContent = 'Camera barcode scanning is not supported in this browser. You can type the barcode instead.';
+      scanner.classList.remove('hidden'); return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      status.className = 'help neg'; status.textContent = 'Camera access is unavailable. Open this site over HTTPS or use a supported browser.';
+      scanner.classList.remove('hidden'); return;
+    }
+    stopCamera();
+    scanner.classList.remove('hidden');
+    status.className = 'help'; status.textContent = 'Requesting camera access…';
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' } } });
+      if (!document.contains(body)) { stream.getTracks().forEach((track) => track.stop()); return; }
+      cameraStream = stream;
+      video.srcObject = cameraStream;
+      await video.play();
+      if (!document.contains(body)) { stopCamera(); return; }
+      const detector = new window.BarcodeDetector();
+      scanning = true;
+      status.textContent = 'Point the camera at a product barcode.';
+      const scan = async () => {
+        if (!scanning) return;
+        try {
+          const codes = await detector.detect(video);
+          const found = codes.find((code) => /^\d{8,14}$/.test(code.rawValue || ''));
+          if (found) {
+            f.barcode.value = found.rawValue;
+            stopCamera();
+            status.className = 'help'; status.textContent = 'Barcode scanned. Looking up the product…';
+            $('#blook', body).click();
+            return;
+          }
+          scanTimer = setTimeout(scan, 180);
+        } catch (error) {
+          stopCamera();
+          status.className = 'help neg'; status.textContent = `Could not scan this barcode: ${error.message}`;
+        }
+      };
+      scan();
+    } catch (error) {
+      stopCamera();
+      status.className = 'help neg';
+      status.textContent = error.name === 'NotAllowedError'
+        ? 'Camera permission was denied. Allow camera access or type the barcode instead.'
+        : `Could not start the camera: ${error.message}`;
+      scanner.classList.remove('hidden');
+    }
   };
   f.cost_price.oninput = f.selling_price.oninput = margin;
   $('#nc', body).onclick = async () => {
@@ -509,31 +577,71 @@ async function viewReports(el) {
       <label class="seg-opt"><input type="radio" name="mode" value="daily" checked><span>Daily</span></label><label class="seg-opt"><input type="radio" name="mode" value="monthly"><span>Monthly</span></label></div>
       <div class="field" id="dwrap"><label class="lbl" for="rd">Date</label><input class="input" type="date" id="rd" value="${today}" max="${today}"></div>
       <div class="field hidden" id="mwrap"><label class="lbl" for="rm">Month</label><input class="input" type="month" id="rm" value="${today.slice(0, 7)}" max="${today.slice(0, 7)}"></div></div>
-    <div class="row"><span class="text-mute sm">Download CSV</span>
+    <div class="row"><label class="sr-only" for="exfmt">Download format</label><select class="input export-format" id="exfmt"><option value="xlsx">Excel workbook (.xlsx)</option><option value="csv">CSV (.csv)</option></select>
       <button class="btn btn-light btn-sm" data-x="sales" type="button">${ic('download')}Sales</button><button class="btn btn-light btn-sm" data-x="inventory" type="button">${ic('download')}Inventory</button><button class="btn btn-light btn-sm" data-x="credit" type="button">${ic('download')}Utang</button></div></div></section>
-    <div id="rep" aria-live="polite"></div><div class="grid-2 mt-6" id="extra"></div>`;
+    <div id="rep-summary" aria-live="polite"></div>
+    <div class="reports-grid" id="report-grid"><div class="reports-column">
+      <div id="payment-chart" class="report-payment"></div><div id="best-products" class="report-best"></div><div id="inventory-info" class="report-inventory"></div>
+    </div><div class="reports-column">
+      <div id="products-chart" class="report-products"></div><div id="sales-details" class="report-transactions"></div><div id="credit-info" class="report-credit"></div>
+    </div></div>`;
   const load = async () => {
-    destroyChart();
-    $('#rep').innerHTML = '<div class="skeleton" style="height:140px" aria-busy="true"></div>';
+    destroyReportCharts();
+    $('#rep-summary').innerHTML = '<div class="skeleton mb-6" style="height:140px" aria-busy="true"></div>';
+    $('#payment-chart').innerHTML = $('#products-chart').innerHTML = $('#best-products').innerHTML = $('#sales-details').innerHTML = '';
     const r = await api(mode === 'daily' ? `/reports/daily?date=${$('#rd').value || today}` : `/reports/monthly?month=${$('#rm').value || today.slice(0, 7)}`);
     const s = r.summary;
+    const hasPayments = s.payment_breakdown.some((payment) => payment.amount > 0);
+    const topProducts = r.best_sellers.slice(0, 5);
     const best = r.best_sellers.length ? `<div class="table-wrap"><table class="tbl"><caption class="sr-only">Best sellers</caption><thead><tr><th scope="col">Product</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Revenue</th></tr></thead><tbody>${r.best_sellers.map((b) => `<tr><td class="strong">${esc(b.name)}</td><td class="num">${b.quantity}</td><td class="num">${peso(b.revenue)}</td></tr>`).join('')}</tbody></table></div>` : empty('trophy', 'No sales in this period', 'Best sellers will appear once you record sales.');
-    $('#rep').innerHTML =     `<div class="grid-kpi">${kpi('banknote', 'Total sales', peso(s.total_sales), `${s.transactions} transaction${s.transactions === 1 ? '' : 's'}`)}${kpi('coins', 'Cash', peso(s.cash_sales))}${kpi('qr-code', 'GCash / QR Ph', peso(s.gcash_sales))}${kpi('book-open', 'Utang', peso(s.credit_sales))}${kpi('trending-up', 'Profit', peso(s.profit), 'sales minus cost')}${kpi('shopping-basket', 'Items sold', s.items_sold)}</div>
-      ${mode === 'monthly' && r.days.length ? `<section class="card mb-6" aria-labelledby="mc-h"><h2 class="section-title mb-4" id="mc-h">Sales per day</h2><div class="chart-box"><canvas id="mc" role="img" aria-label="Bar chart of sales per day this month"></canvas></div></section>` : ''}
-      <div class="grid-2"><section class="card" aria-labelledby="bs-h"><h2 class="section-title mb-4" id="bs-h">Best-selling products</h2>${best}</section>
-      <section class="card" aria-labelledby="tx-h"><h2 class="section-title mb-4" id="tx-h">${mode === 'daily' ? 'Transactions' : 'Daily totals'}</h2>${mode === 'daily' ? salesTable(r.sales)
-        : r.days.length ? `<div class="table-wrap"><table class="tbl"><caption class="sr-only">Daily totals</caption><thead><tr><th scope="col">Day</th><th scope="col" class="num">Sales</th><th scope="col" class="num">Total</th></tr></thead><tbody>${r.days.map((d) => `<tr><td>${d.day}</td><td class="num">${d.transactions}</td><td class="num strong">${peso(d.total)}</td></tr>`).join('')}</tbody></table></div>` : empty('calendar', 'No sales this month', 'Daily totals will appear here.')}</section></div>`;
+    $('#rep-summary').innerHTML = `<div class="grid-kpi">${kpi('banknote', 'Total sales', peso(s.total_sales), `${s.transactions} transaction${s.transactions === 1 ? '' : 's'}`)}${kpi('coins', 'Cash', peso(s.cash_sales))}${kpi('qr-code', 'GCash / QR Ph', peso(s.gcash_sales))}${kpi('book-open', 'Utang', peso(s.credit_sales))}${kpi('trending-up', 'Profit', peso(s.profit), 'sales minus cost')}${kpi('shopping-basket', 'Items sold', s.items_sold)}</div>
+      ${mode === 'monthly' && r.days.length ? `<section class="card mb-6" aria-labelledby="mc-h"><h2 class="section-title mb-4" id="mc-h">Sales per day</h2><div class="chart-box"><canvas id="mc" role="img" aria-label="Bar chart of sales per day this month"></canvas></div></section>` : ''}`;
+    $('#payment-chart').innerHTML = `<section class="card" aria-labelledby="pm-h"><h2 class="section-title mb-4" id="pm-h">Sales by payment type</h2>
+      ${hasPayments ? `<div class="chart-box"><canvas id="pm" role="img" aria-label="Doughnut chart of sales by payment type"></canvas></div>` : empty('chart-pie', 'No payment activity', 'Payment types will appear after sales are recorded.')}</section>`;
+    $('#products-chart').innerHTML = `<section class="card" aria-labelledby="bp-h"><h2 class="section-title mb-4" id="bp-h">Top products by revenue</h2>
+      ${topProducts.length ? `<div class="chart-box"><canvas id="bp" role="img" aria-label="Bar chart of top products by revenue"></canvas></div>` : empty('chart-no-axes-column-increasing', 'No product sales', 'Top products will appear after sales are recorded.')}</section>`;
+    $('#best-products').innerHTML = `<section class="card" aria-labelledby="bs-h"><h2 class="section-title mb-4" id="bs-h">Best-selling products</h2>${best}</section>`;
+    $('#sales-details').innerHTML = `<section class="card" aria-labelledby="tx-h"><h2 class="section-title mb-4" id="tx-h">${mode === 'daily' ? 'Transactions' : 'Daily totals'}</h2>${mode === 'daily' ? salesTable(r.sales)
+      : r.days.length ? `<div class="table-wrap"><table class="tbl"><caption class="sr-only">Daily totals</caption><thead><tr><th scope="col">Day</th><th scope="col" class="num">Sales</th><th scope="col" class="num">Total</th></tr></thead><tbody>${r.days.map((d) => `<tr><td>${d.day}</td><td class="num">${d.transactions}</td><td class="num strong">${peso(d.total)}</td></tr>`).join('')}</tbody></table></div>` : empty('calendar', 'No sales this month', 'Daily totals will appear here.')}</section>`;
     if (mode === 'monthly' && r.days.length && window.Chart) {
-      chart = new Chart($('#mc'), { type: 'bar', data: { labels: r.days.map((d) => d.day.slice(8)), datasets: [{ label: 'Sales (₱)', data: r.days.map((d) => d.total), backgroundColor: '#19365B', borderRadius: 6, maxBarThickness: 36 }] },
-        options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#E5E8EC' } }, x: { grid: { display: false } } } } });
+      charts.push(new Chart($('#mc'), { type: 'bar', data: { labels: r.days.map((d) => d.day.slice(8)), datasets: [{ label: 'Sales (₱)', data: r.days.map((d) => d.total), backgroundColor: '#19365B', borderRadius: 6, maxBarThickness: 36 }] },
+        options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#E5E8EC' } }, x: { grid: { display: false } } } } }));
+    }
+    if (window.Chart && hasPayments) {
+      charts.push(new Chart($('#pm'), {
+        type: 'doughnut',
+        data: { labels: s.payment_breakdown.map((payment) => ({ cash: 'Cash', gcash: 'GCash / QR Ph', credit: 'Utang' }[payment.method] || payment.method)),
+          datasets: [{ data: s.payment_breakdown.map((payment) => payment.amount), backgroundColor: ['#19365B', '#4D8B65', '#F5C542'], borderColor: '#fff', borderWidth: 3 }] },
+        options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${peso(ctx.raw)}` } } } },
+      }));
+    }
+    if (window.Chart && topProducts.length) {
+      charts.push(new Chart($('#bp'), {
+        type: 'bar',
+        data: { labels: topProducts.map((product) => product.name), datasets: [{ label: 'Revenue (₱)', data: topProducts.map((product) => product.revenue), backgroundColor: '#4D8B65', borderRadius: 6 }] },
+        options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => peso(ctx.raw) } } },
+          scales: { x: { beginAtZero: true, grid: { color: '#E5E8EC' } }, y: { grid: { display: false } } } },
+      }));
     }
   };
   const loadExtra = async () => {
     const [inv, cr] = await Promise.all([api('/reports/inventory'), api('/reports/credit')]);
-    $('#extra').innerHTML = `<section class="card" aria-labelledby="iv-h"><h2 class="section-title mb-4" id="iv-h">Inventory value</h2><div class="table-wrap"><table class="tbl"><tbody>
+    const debtors = cr.customers.slice(0, 8);
+    $('#inventory-info').innerHTML = `<section class="card" aria-labelledby="iv-h"><h2 class="section-title mb-4" id="iv-h">Inventory value</h2><div class="table-wrap"><table class="tbl"><tbody>
       <tr><td>Products</td><td class="num strong">${inv.products}</td></tr><tr><td>Units in stock</td><td class="num strong">${inv.units}</td></tr>
-      <tr><td>Value at cost</td><td class="num strong">${peso(inv.cost_value)}</td></tr><tr><td>Value at selling price</td><td class="num strong">${peso(inv.retail_value)}</td></tr></tbody></table></div></section>
-      <section class="card" aria-labelledby="ou-h"><h2 class="section-title mb-4" id="ou-h">Outstanding utang: ${peso(cr.total)}</h2>${cr.customers.length ? `<div class="table-wrap"><table class="tbl"><tbody>${cr.customers.map((c) => `<tr><td>${esc(c.name)}</td><td class="num strong">${peso(c.balance)}</td></tr>`).join('')}</tbody></table></div>` : empty('circle-check', 'Nobody owes anything', 'All utang has been collected.')}</section>`;
+      <tr><td>Value at cost</td><td class="num strong">${peso(inv.cost_value)}</td></tr><tr><td>Value at selling price</td><td class="num strong">${peso(inv.retail_value)}</td></tr></tbody></table></div></section>`;
+    $('#credit-info').innerHTML = `<section class="card" aria-labelledby="ou-h"><h2 class="section-title mb-2" id="ou-h">Outstanding utang: ${peso(cr.total)}</h2>
+        ${cr.customers.length ? `<p class="text-mute sm mb-4">Top ${debtors.length} customers by balance</p><div class="chart-box"><canvas id="cc" role="img" aria-label="Bar chart of outstanding balances: ${esc(debtors.map((c) => `${c.name}, ${peso(c.balance)}`).join('; '))}"></canvas></div>
+          <div class="table-wrap mt-4"><table class="tbl"><caption class="sr-only">Customer outstanding balances</caption><thead><tr><th scope="col">Customer</th><th scope="col" class="num">Balance</th></tr></thead><tbody>${cr.customers.map((c) => `<tr><td>${esc(c.name)}</td><td class="num strong">${peso(c.balance)}</td></tr>`).join('')}</tbody></table></div>`
+          : empty('circle-check', 'Nobody owes anything', 'All utang has been collected.')}</section>`;
+    if (window.Chart && debtors.length) {
+      extraCharts.push(new Chart($('#cc'), {
+        type: 'bar',
+        data: { labels: debtors.map((customer) => customer.name), datasets: [{ label: 'Outstanding (₱)', data: debtors.map((customer) => customer.balance), backgroundColor: '#D96B55', borderRadius: 6 }] },
+        options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => peso(ctx.raw) } } },
+          scales: { x: { beginAtZero: true, ticks: { callback: (value) => peso(value) }, grid: { color: '#E5E8EC' } }, y: { grid: { display: false } } } },
+      }));
+    }
   };
   $$('[name=mode]', el).forEach((r) => (r.onchange = () => {
     mode = r.value;
@@ -550,12 +658,13 @@ async function viewReports(el) {
         if (mode === 'daily') q = `&from=${$('#rd').value}&to=${$('#rd').value}`;
         else { const m = $('#rm').value, [y, mo] = m.split('-').map(Number); q = `&from=${m}-01&to=${m}-${String(new Date(Date.UTC(y, mo, 0)).getUTCDate()).padStart(2, '0')}`; }
       }
-      const res = await fetch(`/api/reports/export?type=${type}${q}`, { headers: { Authorization: 'Bearer ' + state.token } });
+      const format = $('#exfmt').value;
+      const res = await fetch(`/api/reports/export?type=${type}&format=${format}${q}`, { headers: { Authorization: 'Bearer ' + state.token } });
       if (!res.ok) throw new Error((await res.json()).error || 'Export failed');
       const url = URL.createObjectURL(await res.blob());
-      const a = Object.assign(document.createElement('a'), { href: url, download: `${type}-report.csv` });
-      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-      toast('CSV downloaded');
+      const a = Object.assign(document.createElement('a'), { href: url, download: `${type}-report.${format}` });
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(`${format === 'xlsx' ? 'Excel workbook' : 'CSV'} downloaded`);
     } catch (err) { fail(err); } finally { b.disabled = false; b.innerHTML = html; }
   }));
   await Promise.all([load(), loadExtra()]);

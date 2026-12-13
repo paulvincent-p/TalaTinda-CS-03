@@ -33,13 +33,13 @@ Bawat Tinda, May Tala. A multi-store inventory, sales and credit (utang) ledger 
 | ![Login](docs/compare/login-after.png) | ![Dashboard](docs/compare/dashboard-after.png) | ![Dashboard on a phone](docs/compare/dashboard-phone-after.png) |
 
 - Multi-store accounts: anyone can register a store; each store only sees its own data
-- Products with categories, barcode, photo, cost and selling price, and low-stock alerts
+- Products with categories, barcode, photo, cost and selling price, and low-stock alerts; scan barcodes with a supported device camera
 - Barcode lookup of product names from Open Food Facts (external API)
 - Sales screen with a cart, cash change calculator, and *cash, GCash or utang* payment (one database transaction per sale)
 - GCash checkout for sales (Xendit test mode or simulated): the sale is recorded only after payment is confirmed
 - Customer utang ledger with partial and full payments, plus online payment links
 - Stock-in, corrections and a full stock movement history
-- Dashboard, daily and monthly reports with a cash / GCash / utang breakdown, best sellers, inventory value, CSV export
+- Dashboard and daily/monthly reports with payment, product and customer-utang charts, inventory value, formatted Excel workbook downloads and CSV exports
 - Owner and helper roles enforced on the server
 - Accessible, responsive interface (phone, tablet, desktop)
 
@@ -132,7 +132,7 @@ Status codes used: 200, 201, 400 (validation), 401 (not logged in), 403 (wrong r
 | GET | /api/reports/monthly | ?month=YYYY-MM | none | { "summary", "days" } | owner |
 | GET | /api/reports/inventory | Inventory value | none | { "cost_value", "retail_value" } | owner |
 | GET | /api/reports/credit | Who owes what | none | { "total", "customers": [] } | owner |
-| GET | /api/reports/export | CSV download (?type=sales, inventory or credit) | none | CSV file | owner |
+| GET | /api/reports/export | Download (?type=sales\|inventory\|credit&format=xlsx\|csv; XLSX is the default) | none | Formatted Excel workbook or CSV file | owner |
 
 ## 8. External APIs
 

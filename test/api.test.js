@@ -1,6 +1,7 @@
 import { createDb } from './_helpers.js';
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { strFromU8, unzipSync } from 'fflate';
 import { createApp } from '../src/app.js';
 
 let server;
@@ -71,6 +72,24 @@ describe('REST API', () => {
 
     const upd = await call('PUT', `/products/${created.json.id}`, { token: owner, body: { selling_price: 55 } });
     assert.equal(upd.json.selling_price, 55);
+
+    await call('POST', '/products', { token: owner, body: { name: 'Zzz<script>alert(1)</script>', selling_price: 1 } });
+    const exportResponse = await fetch(`${base}/api/reports/export?type=inventory`, {
+      headers: { Authorization: `Bearer ${owner}` },
+    });
+    assert.equal(exportResponse.status, 200);
+    assert.match(exportResponse.headers.get('content-type'), /spreadsheetml\.sheet/);
+    assert.match(exportResponse.headers.get('content-disposition'), /\.xlsx/);
+    const parts = unzipSync(new Uint8Array(await exportResponse.arrayBuffer()));
+    const sheet = strFromU8(parts['xl/worksheets/sheet1.xml']);
+    const styles = strFromU8(parts['xl/styles.xml']);
+    assert.match(sheet, /Inventory report/);
+    assert.match(sheet, /Zzz&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+    assert.match(sheet, /state="frozen"/);
+    assert.match(sheet, /autoFilter ref="A4:I6"/);
+    assert.match(styles, /formatCode="&quot;₱&quot;#,##0\.00/);
+    assert.match(sheet, /s="9"><v>460<\/v>/);
+    assert.equal((await call('GET', '/reports/export?type=inventory&format=pdf', { token: owner })).status, 400);
 
     assert.equal((await call('GET', '/products/999999', { token: owner })).status, 404);
   });

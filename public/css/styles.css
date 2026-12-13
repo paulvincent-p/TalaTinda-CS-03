@@ -40,11 +40,18 @@ body.modal-open { overflow: hidden; }
 .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.25rem; margin-bottom: 1.75rem; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }
 .grid-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
+.reports-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; min-width: 0; }
+.reports-column { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+.reports-column > div { width: 100%; min-width: 0; }
 .span-2 { grid-column: 1 / -1; }
 .pos-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem; align-items: start; }
 .sticky-card { position: sticky; top: 5.5rem; }
 @media (max-width: 900px) {
   .grid-2, .pos-layout { grid-template-columns: 1fr; }
+  .reports-grid { display: flex; flex-direction: column; gap: 1.5rem; }
+  .reports-column { display: contents; }
+  .report-payment { order: 1; } .report-products { order: 2; } .report-best { order: 3; }
+  .report-transactions { order: 4; } .report-inventory { order: 5; } .report-credit { order: 6; }
   .sticky-card { position: static; }
 }
 @media (max-width: 560px) {
@@ -181,6 +188,12 @@ table.tbl { width: max-content; min-width: 100%; border-collapse: separate; bord
 .photo-row > div:last-child { flex: 1 1 220px; }
 .photo-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 input.sr-only:focus-visible + label { outline: 3px solid var(--gold); outline-offset: 2px; }
+.barcode-row .input { flex: 1 1 180px; min-width: 0; }
+.camera-scanner { margin-top: .75rem; padding: .8rem; border: 1px solid var(--line); border-radius: var(--r-ctl); background: #f7f9fb; }
+.camera-scanner video { display: block; width: 100%; max-height: 260px; border-radius: 8px; background: #17202b; object-fit: cover; }
+.camera-scanner .row { align-items: flex-start; margin-top: .6rem; }
+.camera-scanner .help { flex: 1 1 220px; }
+.export-format { width: auto; min-width: 190px; }
 
 /* POS */
 .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .85rem; }
@@ -239,6 +252,7 @@ input.sr-only:focus-visible + label { outline: 3px solid var(--gold); outline-of
 .empty svg.lucide { width: 40px; height: 40px; color: #b8a56a; margin-bottom: .4rem; }
 .empty .strong { color: var(--navy); font-size: 16px; }
 .chart-box { position: relative; height: 240px; }
+.chart-box canvas { max-width: 100%; }
 
 /* Touch + motion */
 @media (pointer: coarse) { .btn-sm { min-height: 44px; } .btn-icon.btn-sm { width: 44px; } .chip { min-height: 44px; } .link-btn { min-height: 44px; } }

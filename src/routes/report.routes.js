@@ -11,5 +11,5 @@ router.get('/reports/daily', requireRole('owner'), c.daily);
 router.get('/reports/monthly', requireRole('owner'), c.monthly);
 router.get('/reports/inventory', requireRole('owner'), c.inventory);
 router.get('/reports/credit', requireRole('owner'), c.credit);
-router.get('/reports/export', requireRole('owner'), asyncHandler(c.exportCsv));
+router.get('/reports/export', requireRole('owner'), asyncHandler(c.exportReport));
 export default router;

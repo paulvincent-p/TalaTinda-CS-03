@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TalaTinda Defense Reviewer</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    .defense-wrap { max-width: 1120px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .defense-head { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; margin-bottom:1.25rem; }
+    .defense-actions { display:flex; gap:.65rem; flex-wrap:wrap; justify-content:flex-end; }
+    .toc { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 1.5rem; }
+    .toc a { display:inline-block; padding:.45rem .75rem; border:1px solid var(--line); border-radius:999px; color:var(--navy); background:var(--white); text-decoration:none; font-size:13px; font-weight:700; }
+    .category { margin:1.5rem 0 2.25rem; scroll-margin-top:1rem; }
+    .category > h2 { margin-bottom:.75rem; color:var(--navy); }
+    details.qa { margin:.65rem 0; border:1px solid var(--line); border-radius:12px; background:var(--white); overflow:hidden; }
+    details.qa summary { cursor:pointer; padding:.9rem 1rem; font-weight:700; color:var(--ink); }
+    details.qa summary::marker { color:var(--navy); }
+    details.qa[open] summary { border-bottom:1px solid var(--line); background:var(--cream); }
+    .answer { padding:.9rem 1rem 1rem; }
+    .answer p { margin:.35rem 0; }
+    .answer strong { color:var(--navy); }
+    code { font-size:.92em; background:var(--cream); padding:.1rem .28rem; border-radius:5px; }
+    .tip { border-left:4px solid var(--gold); background:var(--cream); padding:.75rem 1rem; border-radius:8px; }
+    .practice-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; }
+    .practice-grid .card { margin:0; }
+    .practice-grid h3 { margin-top:0; }
+    .qa-check { display:block; margin-top:.75rem; color:var(--mute); font-size:13px; }
+    @media (max-width:800px) {
+      .defense-head { flex-direction:column; }
+      .defense-actions { justify-content:flex-start; }
+      .practice-grid { grid-template-columns:1fr; }
+    }
+    @media print {
+      .defense-actions,.toc,.back-link { display:none!important; }
+      .defense-wrap { max-width:none; padding:0; }
+      details.qa { break-inside:avoid; }
+      details.qa:not([open]) .answer { display:none; }
+      .category { break-before:auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="defense-wrap">
+    <div class="defense-head">
+      <div>
+        <p class="text-mute mb-1">Pangasinan State University · ELEC3 · CS-03</p>
+        <h1 class="page-title">TalaTinda Defense Reviewer</h1>
+        <p class="text-mute mt-1">Possible panel questions with short, system-specific model answers.</p>
+      </div>
+      <div class="defense-actions">
+        <a class="btn btn-light back-link" href="/">← Back to app</a>
+        <button class="btn" id="print-defense" type="button">Print / PDF</button>
+      </div>
+    </div>
+
+    <div class="tip">
+      <strong>How to answer:</strong> State what it does, name the exact file or function, explain why it matters, then give a live example. Do not read your notes or let a teammate help.
+    </div>
+
+    <nav class="toc" aria-label="Question categories">
+      <a href="#overview">Overview</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#api">REST API</a>
+      <a href="#database">Database</a>
+      <a href="#security">Security</a>
+      <a href="#external">External API</a>
+      <a href="#payments">Payments</a>
+      <a href="#testing">Testing</a>
+      <a href="#course">Course topics</a>
+      <a href="#deployment">Deployment</a>
+      <a href="#ai">AI and GitHub</a>
+      <a href="#demo">Live demo</a>
+    </nav>
+
+    <section class="category" id="overview">
+      <h2>1. Project overview</h2>
+
+      <details class="qa"><summary>What is TalaTinda and what problem does it solve?</summary><div class="answer">
+        <p><strong>Model answer:</strong> TalaTinda is a multi-store inventory, sales and <em>utang</em> ledger for sari-sari stores. It helps store owners manage products and stock, helpers record sales, customers keep track of credit, owners collect payments, and both roles view reports.</p>
+        <p>It is intended for store owners and helpers. Owners have reporting and user-management access, while helpers can record transactions but cannot access cost prices or sensitive management functions.</p>
+      </div></details>
+
+      <details class="qa"><summary>Why did you choose these technologies?</summary><div class="answer">
+        <p><strong>Model answer:</strong> We used Node.js and Express for the REST backend, SQLite for a lightweight local and deployable database, vanilla JavaScript for the browser UI, and Chart.js/Lucide for charts and icons. This follows the course requirements without introducing a framework the team did not need.</p>
+      </div></details>
+
+      <details class="qa"><summary>Who are the user roles, and what can each role do?</summary><div class="answer">
+        <p><strong>Model answer:</strong> An owner registers and manages the store, products, stock, helpers, customers, reports and exports. A helper records sales and payments and looks up products and customers, but cannot manage users, view cost prices or access owner reports.</p>
+        <p>Role checks are implemented through <code>src/middleware/role.js</code> and route-level middleware.</p>
+      </div></details>
+
+      <details class="qa"><summary>What is the main end-to-end workflow?</summary><div class="answer">
+        <p><strong>Model answer:</strong> The helper or owner opens the sales page, adds products to the cart, chooses cash or utang, and submits the sale. The browser sends product IDs and quantities to <code>POST /api/sales</code>. The server loads prices and stock from the database, validates the cart, saves the sale transaction, deducts stock and records utang if applicable. It returns a 201 response and receipt data.</p>
+      </div></details>
+    </section>
+
+    <section class="category" id="architecture">
+      <h2>2. Architecture and request flow</h2>
+
+      <details class="qa"><summary>Explain the request-response cycle in your system.</summary><div class="answer">
+        <p><strong>Model answer:</strong> A browser page calls an endpoint in <code>public/js</code>. Express receives the request in <code>src/app.js</code>, applies middleware, dispatches it through <code>src/routes</code>, then a controller validates and organizes the request. A service applies business rules and database access is handled in <code>src/db/database.js</code>. The controller sends JSON and the error middleware produces one consistent error format if it fails.</p>
+      </div></details>
+
+      <details class="qa"><summary>What is the difference between routes, controllers and services?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Routes map HTTP methods and paths to handlers. Controllers read and validate request data, call the correct service and send the response. Services contain business logic such as stock checks and credit calculations. This separation makes code easier to test and maintain.</p>
+      </div></details>
+
+      <details class="qa"><summary>What middleware does your app use?</summary><div class="answer">
+        <p><strong>Model answer:</strong> We use Express <code>express.json()</code>, third-party CORS and Helmet, custom request logging, authentication and role middleware, the custom CSP middleware, and centralized error handling. Middleware runs in registration order from <code>src/app.js</code>.</p>
+      </div></details>
+
+      <details class="qa"><summary>Why is a transaction used when recording a sale?</summary><div class="answer">
+        <p><strong>Model answer:</strong> <code>createSale()</code> saves several related records: the sale, sale items, stock movements and possibly a credit charge. A database transaction makes the operation atomic, so either all changes are saved or none are if an error occurs.</p>
+      </div></details>
+
+      <details class="qa"><summary>How does your architecture page document the system?</summary><div class="answer">
+        <p><strong>Model answer:</strong> <code>docs/architecture.html</code> contains a header and status legend, layered components, connections between layers, deployment pipeline, runtime flows and not-built notes. It has responsive light and dark layouts and is served at <code>/architecture</code>.</p>
+      </div></details>
+    </section>
+
+    <section class="category" id="api">
+      <h2>3. RESTful API</h2>
+
+      <details class="qa"><summary>What makes an API RESTful?</summary><div class="answer">
+        <p><strong>Model answer:</strong> It uses resource-based URLs and standard HTTP methods. For example, <code>GET /api/products</code> lists products, <code>POST /api/products</code> creates one, <code>PUT /api/products/:id</code> updates it and <code>DELETE /api/products/:id</code> archives or deletes it according to business rules.</p>
+      </div></details>
+
+      <details class="qa"><summary>Explain the common HTTP status codes in your project.</summary><div class="answer">
+        <p><strong>Model answer:</strong> <code>200</code> means success, <code>201</code> means a record was created, <code>204</code> can mean successful deletion with no body, <code>400</code> is invalid input or JSON, <code>401</code> means no valid login, <code>403</code> means insufficient role, <code>404</code> means a resource was not found, <code>409</code> means a business conflict such as overselling, and <code>500</code> means an unexpected server failure.</p>
+      </div></details>
+
+      <details class="qa"><summary>How does validation work?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Validation occurs in every POST and PUT through service/controller logic and utilities in <code>src/utils/validate.js</code>. We validate required fields, types, quantities and domain rules. Invalid input is rejected before data is saved and the API returns the same JSON error shape, usually <code>{"error":"message"}</code>.</p>
+      </div></details>
+
+      <details class="qa"><summary>What is an endpoint table, and why is it documented?</summary><div class="answer">
+        <p><strong>Model answer:</strong> The README endpoint table records the method, path, purpose, request body, sample response and required role. It gives other developers and panelists a clear contract instead of requiring them to inspect route files.</p>
+      </div></details>
+
+      <details class="qa"><summary>What happens if the client sends a fake price?</summary><div class="answer">
+        <p><strong>Model answer:</strong> The browser price is ignored. <code>createSale()</code> loads each product's <code>selling_price</code> from the database for the current store. This prevents users from changing the total through browser developer tools.</p>
+      </div></details>
+    </section>
+
+    <section class="category" id="database">
+      <h2>4. Database and data isolation</h2>
+
+      <details class="qa"><summary>Why did you choose SQLite?</summary><div class="answer">
+        <p><strong>Model answer:</strong> SQLite is simple, stores data in a file and requires no separate database server. It is suitable for this case study and supports transactions. The deployment host may have limited persistent disk, so the README clearly documents that temporary data can be re-seeded.</p>
+      </div></details>
+
+      <details class="qa"><summary>How does your database separate one store from another?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Every relevant table carries a <code>store_id</code>. Authentication loads the current user and store, and database queries include that store ID. Therefore an account cannot read or change another store's products, customers or sales.</p>
+      </div></details>
+
+      <details class="qa"><summary>Explain the important database relationships.</summary><div class="answer">
+        <p><strong>Model answer:</strong> Stores own users, categories, products, customers and sales. Sales contain sale items, and sale items reference products. Customers have credit transactions and payments. Stock movements record changes to product inventory.</p>
+      </div></details>
+
+      <details class="qa"><summary>How does stock prevent overselling?</summary><div class="answer">
+        <p><strong>Model answer:</strong> The server loads the current stock for every product and sums duplicate cart items. If a requested quantity exceeds available stock, it throws a 409 conflict before saving anything. For a valid sale, stock is deducted and a stock movement is logged in the same transaction.</p>
+      </div></details>
+
+      <details class="qa"><summary>How does utang work?</summary><div class="answer">
+        <p><strong>Model answer:</strong> A credit sale requires a customer and creates a credit transaction for the amount owed. Payments reduce the customer's outstanding balance. <code>src/services/credit.service.js</code> and <code>calc.js</code> handle balance calculations and validation.</p>
+      </div></details>
+
+      <details class="qa"><summary>How does sample data meet the presentation requirement?</summary><div class="answer">
+        <p><strong>Model answer:</strong> <code>src/db/seed.js</code> and <code>npm run seed</code> load made-up users and records. The seed is deterministic, skips loading when data already exists, stores passwords with scrypt and is documented in the README with test login accounts.</p>
+      </div></details>
+    </section>
+
+    <section class="category" id="security">
+      <h2>5. Authentication and security</h2>
+
+      <details class="qa"><summary>How does login work?</summary><div class="answer">
+        <p><strong>Model answer:</strong> The user sends email and password to <code>POST /api/auth/login</code>. The auth service finds the user, verifies the stored scrypt password hash and issues a signed token. Protected routes require that token in the Authorization header.</p>
+      </div></details>
+
+      <details class="qa"><summary>Where are passwords stored, and are they encrypted?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Passwords are not stored as plain text. They are stored as scrypt hashes. Password verification compares the submitted password with the stored hash rather than decrypting it.</p>
+      </div></details>
+
+      <details class="qa"><summary>How do role checks work?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Authentication identifies the user and role. <code>requireRole()</code> in <code>src/middleware/role.js</code> compares the required role with the current user's role. A forbidden request receives 403 instead of silently exposing data.</p>
+      </div></details>
+
+      <details class="qa"><summary>What security headers do you use?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Helmet adds security headers and <code>src/middleware/security.js</code> adds our Content Security Policy and referrer policy. The CSP allows our own scripts and styles, Lucide and Chart.js CDNs, font resources and approved image sources while blocking objects and framing.</p>
+      </div></details>
+
+      <details class="qa"><summary>How do you protect environment secrets?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Secret values are kept in <code>.env</code> or the hosting provider's environment settings. <code>.env</code> and <code>node_modules</code> are not committed, while <code>.env.example</code> documents variable names with blank or fake values.</p>
+      </div></details>
+    </section>
+
+    <section class="category" id="external">
+      <h2>6. External API integration</h2>
+
+      <details class="qa"><summary>Which external API does your system use?</summary><div class="answer">
+        <p><strong>Model answer:</strong> We use Open Food Facts to look up a product name from a barcode. The browser calls <code>GET /api/lookup/barcode/:code</code>, and the backend calls Open Food Facts rather than exposing external access directly in the browser.</p>
+      </div></details>
+
+      <details class="qa"><summary>How do you handle external API failures?</summary><div class="answer">
+        <p><strong>Model answer:</strong> <code>src/services/openFoodFacts.service.js</code> uses <code>AbortSignal.timeout(5000)</code>, checks <code>response.ok</code>, catches failures and converts not-found, rate-limit, timeout and network errors into friendly JSON responses instead of crashing.</p>
+      </div></details>
+
+      <details class="qa"><summary>Why do you cache the barcode lookup?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Barcode results do not change often, so the one-hour cache reduces repeated network calls and is friendlier to the free API's limits. The cache is checked before making a new request.</p>
+      </div></details>
+
+      <details class="qa"><summary>How are external API calls tested?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Tests replace the real fetch method using Node's <code>mock.fn()</code> or <code>mock.method()</code>. This verifies success, not-found, network failure and rate-limit behavior without depending on the internet.</p>
+      </div></details>
+    </section>
+
+    <section class="category" id="payments">
+      <h2>7. Payments</h2>
+
+      <details class="qa"><summary>How do GCash and QR Ph payments work?</summary><div class="answer">
+        <p><strong>Model answer:</strong> We use Xendit in test mode or the built-in simulated checkout. The server calculates the price and creates a pending checkout. The customer is redirected to the provider's hosted checkout, and a webhook then reports the result.</p>
+      </div></details>
+
+      <details class="qa"><summary>How does the server prevent fake payment amounts?</summary><div class="answer">
+        <p><strong>Model answer:</strong> The backend calculates the amount from database prices or the stored balance. It does not trust a browser-supplied total. For a payment webhook, it also verifies the callback token and paid amount.</p>
+      </div></details>
+
+      <details class="qa"><summary>Why verify a webhook before marking a payment paid?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Anyone could call a public webhook URL. The callback token is verified and the paid amount/reference is checked against the stored pending payment. Only a confirmed paid result changes the ledger or creates the sale.</p>
+      </div></details>
+
+      <details class="qa"><summary>What happens if the webhook arrives twice?</summary><div class="answer">
+        <p><strong>Model answer:</strong> The payment or sale is recorded only once. The mark-paid operation checks the checkout status and database state so duplicate delivery does not create duplicate payments or stock deductions.</p>
+      </div></details>
+
+      <details class="qa"><summary>Is real money processed?</summary><div class="answer">
+        <p><strong>Model answer:</strong> No. Xendit is configured for test mode and the fallback built-in checkout is simulated. The system clearly labels this and never asks for real card or personal payment details.</p>
+      </div></details>
+    </section>
+
+    <section class="category" id="testing">
+      <h2>8. Testing</h2>
+
+      <details class="qa"><summary>What testing tool does the project use?</summary><div class="answer">
+        <p><strong>Model answer:</strong> It uses Node.js's built-in <code>node:test</code> and <code>node:assert/strict</code>, so no third-party test runner is required.</p>
+      </div></details>
+
+      <details class="qa"><summary>How are positive, negative and boundary cases covered?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Business functions have successful inputs, invalid inputs and boundary inputs. For example, quantity 1 is allowed, zero and negative quantities are rejected, exact remaining stock is allowed and selling above stock is rejected.</p>
+      </div></details>
+
+      <details class="qa"><summary>How do API endpoint tests work?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Tests create an application and database, start it on a random test port and use <code>fetch()</code> to call endpoints. They check status codes and JSON bodies for success, validation, authentication and missing resources.</p>
+      </div></details>
+
+      <details class="qa"><summary>What is the purpose of the contract tests?</summary><div class="answer">
+        <p><strong>Model answer:</strong> <code>test/contract/checkout.contract.test.js</code> runs the same checkout rules against the engineered version and a separate AI-slop version. It proves which price, stock, quantity, customer, authentication and JSON behaviors are missing or incorrect in the slop implementation.</p>
+      </div></details>
+
+      <details class="qa"><summary>How do you save test output?</summary><div class="answer">
+        <p><strong>Model answer:</strong> We run <code>npm test &gt; docs/test-results.txt</code>. The output is included in the repository for documentation, and we also run <code>npm test</code> live during the defense.</p>
+      </div></details>
+    </section>
+
+    <section class="category" id="course">
+      <h2>9. Syllabus course topics</h2>
+
+      <details class="qa"><summary>Where do JavaScript fundamentals appear?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Variables, objects, arrays and conditions appear in business logic and validation. Examples include cart line calculations in <code>src/services/calc.js</code>, sales handling and status changes in <code>src/services/sales.service.js</code>.</p>
+      </div></details>
+
+      <details class="qa"><summary>Where are functions and callbacks used?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Arrow functions and service methods are used throughout <code>src/services</code>. Array callbacks such as <code>map</code>, <code>filter</code> and <code>reduce</code> process cart and report data. Event callbacks and <code>EventEmitter</code> listeners appear in <code>src/events</code>.</p>
+      </div></details>
+
+      <details class="qa"><summary>Explain asynchronous code in your project.</summary><div class="answer">
+        <p><strong>Model answer:</strong> External API and HTTP operations are asynchronous because the server may wait for a network response. We use <code>async/await</code>, timeouts and <code>try/catch</code>. A synchronous helper is used for calculations that do not wait for I/O, such as sale totals and outstanding balances.</p>
+      </div></details>
+
+      <details class="qa"><summary>Where do Promises appear?</summary><div class="answer">
+        <p><strong>Model answer:</strong> <code>fetch()</code> returns a Promise, and our external API service uses <code>async/await</code>, which is Promise-based. Tests use Promise resolved/rejected cases and <code>assert.rejects()</code>.</p>
+      </div></details>
+
+      <details class="qa"><summary>Which built-in Node.js modules are used?</summary><div class="answer">
+        <p><strong>Model answer:</strong> We use <code>path</code> for file locations, <code>fs</code> for log and export files, <code>events</code> through EventEmitter, <code>crypto</code> or scrypt password operations, and Node's test and file APIs. The project is ES Modules, with <code>"type":"module"</code> in package.json.</p>
+      </div></details>
+
+      <details class="qa"><summary>What is the difference between sync and async code here?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Synchronous functions such as <code>lineTotal()</code> calculate immediately and do not block on I/O. Request handlers and external API calls are asynchronous, so the server can wait for database or network work without blocking request handling incorrectly.</p>
+      </div></details>
+    </section>
+
+    <section class="category" id="deployment">
+      <h2>10. Deployment and project setup</h2>
+
+      <details class="qa"><summary>What npm scripts does the project provide?</summary><div class="answer">
+        <p><strong>Model answer:</strong> <code>npm start</code> installs through prestart and starts <code>src/server.js</code>. <code>npm run dev</code> uses Node's watch mode and .env support. <code>npm test</code> runs the test runner, and <code>npm run seed</code> loads sample data.</p>
+      </div></details>
+
+      <details class="qa"><summary>How does the server choose a port?</summary><div class="answer">
+        <p><strong>Model answer:</strong> It reads <code>process.env.PORT</code> and defaults to port 3000 for local use. This allows a hosting platform to assign the port at runtime.</p>
+      </div></details>
+
+      <details class="qa"><summary>How is the project deployed?</summary><div class="answer">
+        <p><strong>Model answer:</strong> The repository is connected to Render. Render runs <code>npm start</code>, starts the Express server and serves the live application. The README and architecture page document the live URL and free-tier limitations.</p>
+      </div></details>
+
+      <details class="qa"><summary>What happens if Render restarts and wipes disk storage?</summary><div class="answer"><p><strong>Model answer:</strong> The app recognizes an empty database and automatically loads sample data through the seed logic. This means the system remains usable, though records created only on temporary free disk may be lost after a restart.</p></div></details>
+    </section>
+
+    <section class="category" id="ai">
+      <h2>11. AI Slop, GitHub and collaboration</h2>
+
+      <details class="qa"><summary>What is AI slop, and how does it differ from your final system?</summary><div class="answer">
+        <p><strong>Model answer:</strong> AI slop is unreviewed generated code or UI accepted as is. It can look polished but contain fake buttons, weak validation, browser-trusted prices, poor security or no tests. Our final version was reviewed, tested and redesigned for validation, accessibility and maintainable code.</p>
+      </div></details>
+
+      <details class="qa"><summary>What did you compare between the before and after versions?</summary><div class="answer">
+        <p><strong>Model answer:</strong> We compared code structure, readability, validation, error handling, security, accessibility, responsiveness, performance, tests and documentation. We also included desktop and phone screenshots and ran contract tests against the checkout workflow.</p>
+      </div></details>
+
+      <details class="qa"><summary>How did you use AI responsibly?</summary><div class="answer">
+        <p><strong>Model answer:</strong> AI was used as a drafting and review tool, not as the source of an untested final implementation. We reviewed generated code, ran tests, checked security and understood the files before presentation. The README discloses the AI tools used.</p>
+      </div></details>
+
+      <details class="qa"><summary>How does GitHub collaboration work in your project?</summary><div class="answer">
+        <p><strong>Model answer:</strong> One member owns the repository and adds every teammate as a collaborator. Members use feature branches and pull requests, commit with their own GitHub email and write descriptive messages. The Contributors page and README show each person's role.</p>
+      </div></details>
+    </section>
+
+    <section class="category" id="demo">
+      <h2>12. Live demonstration preparation</h2>
+
+      <details class="qa"><summary>What must you show in the live workflow?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Create or log in as a new user, show an existing owner and helper account, complete a successful sale, enter invalid data, demonstrate stock or credit behavior, show editing/deleting, use the external API and show the live REST response. Explain the results as you demonstrate them.</p>
+      </div></details>
+
+      <details class="qa"><summary>What should you do if the live system fails during defense?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Stay calm, identify whether it is a network, sleep, database or validation issue, use the local run as backup, and explain the code path. Do not claim the feature works if it is visibly failing.</p>
+      </div></details>
+
+      <details class="qa"><summary>What files should every member be ready to open?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Each member should know <code>src/app.js</code>, their own route/controller/service files, relevant middleware or database code, the public page they worked on, tests they wrote and the README/architecture entry for their feature.</p>
+      </div></details>
+
+      <details class="qa"><summary>How should you respond to a question you do not know?</summary><div class="answer">
+        <p><strong>Model answer:</strong> Say what you do know, identify the exact file or function that would answer it, and be ready to inspect it. Do not guess. The panel penalizes wrong answers and teammate help more than an honest, precise attempt to locate the answer.</p>
+      </div></details>
+
+      <div class="practice-grid mt-6">
+        <section class="card"><h3>Opening</h3><p>Problem → intended users → main feature → technologies.</p></section>
+        <section class="card"><h3>Live demo</h3><p>Login → create/register → validation → main workflow → external API → payment if applicable.</p></section>
+        <section class="card"><h3>Closing</h3><p>Architecture → tests → AI comparison → GitHub/README → limitations and lesson learned.</p></section>
+      </div>
+    </section>
+  </main>
+  <script src="/js/defense-reviewer.js" defer></script>
+</body>
+</html>

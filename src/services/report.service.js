@@ -108,13 +108,21 @@ export function exportData(db, storeId, type, { from, to } = {}) {
       id: s.id, date: s.created_at, cashier: s.cashier, payment: s.payment_method,
       customer: s.customer_name || '', total: s.total, items: s.items_summary || '',
     }));
+    const columns = [
+      { key: 'id', label: 'Sale ID', width: 12, format: 'integer' },
+      { key: 'date', label: 'Date', width: 22, format: 'date' },
+      { key: 'cashier', label: 'Cashier', width: 22 },
+      { key: 'payment', label: 'Payment', width: 18 },
+      { key: 'customer', label: 'Customer', width: 24 },
+      { key: 'total', label: 'Total (PHP)', width: 18, format: 'currency' },
+      { key: 'items', label: 'Items', width: 40 },
+    ];
     return {
       name: `sales_${start}_to_${end}`,
-      csv: toCsv([
-        { key: 'id', label: 'Sale ID' }, { key: 'date', label: 'Date' }, { key: 'cashier', label: 'Cashier' },
-        { key: 'payment', label: 'Payment' }, { key: 'customer', label: 'Customer' },
-        { key: 'total', label: 'Total (PHP)' }, { key: 'items', label: 'Items' },
-      ], rows),
+      title: 'Sales report',
+      subtitle: `Period: ${start} to ${end} · Generated: ${today()}`,
+      columns, rows, totalColumn: 'total',
+      csv: toCsv(columns, rows),
     };
   }
   if (type === 'inventory') {
@@ -122,23 +130,39 @@ export function exportData(db, storeId, type, { from, to } = {}) {
         p.low_stock_threshold, p.stock * p.cost_price AS stock_value FROM products p
         LEFT JOIN categories c ON c.id = p.category_id WHERE p.store_id = ? AND p.archived = 0 ORDER BY p.name`).all(storeId)
       .map((r) => ({ ...r, category: r.category || '', barcode: r.barcode || '', stock_value: round2(r.stock_value), status: r.stock <= r.low_stock_threshold ? 'LOW' : 'OK' }));
+    const columns = [
+      { key: 'name', label: 'Product', width: 28 },
+      { key: 'barcode', label: 'Barcode', width: 18 },
+      { key: 'category', label: 'Category', width: 20 },
+      { key: 'cost_price', label: 'Cost price', width: 16, format: 'currency' },
+      { key: 'selling_price', label: 'Selling price', width: 18, format: 'currency' },
+      { key: 'stock', label: 'Stock', width: 12, format: 'integer' },
+      { key: 'low_stock_threshold', label: 'Low-stock threshold', width: 20, format: 'integer' },
+      { key: 'stock_value', label: 'Stock value (cost)', width: 22, format: 'currency' },
+      { key: 'status', label: 'Status', width: 14 },
+    ];
     return {
       name: `inventory_${today()}`,
-      csv: toCsv([
-        { key: 'name', label: 'Product' }, { key: 'barcode', label: 'Barcode' }, { key: 'category', label: 'Category' },
-        { key: 'cost_price', label: 'Cost price' }, { key: 'selling_price', label: 'Selling price' },
-        { key: 'stock', label: 'Stock' }, { key: 'low_stock_threshold', label: 'Low-stock threshold' },
-        { key: 'stock_value', label: 'Stock value (cost)' }, { key: 'status', label: 'Status' },
-      ], rows),
+      title: 'Inventory report',
+      subtitle: `As of ${today()} · Generated: ${today()}`,
+      columns, rows, totalColumn: 'stock_value',
+      csv: toCsv(columns, rows),
     };
   }
   if (type === 'credit') {
     const { customers } = outstandingCredit(db, storeId);
+    const rows = customers.map((c) => ({ ...c, phone: c.phone || '' }));
+    const columns = [
+      { key: 'name', label: 'Customer', width: 28 },
+      { key: 'phone', label: 'Phone', width: 20 },
+      { key: 'balance', label: 'Outstanding balance (PHP)', width: 28, format: 'currency' },
+    ];
     return {
       name: `credit_${today()}`,
-      csv: toCsv([
-        { key: 'name', label: 'Customer' }, { key: 'phone', label: 'Phone' }, { key: 'balance', label: 'Outstanding balance (PHP)' },
-      ], customers.map((c) => ({ ...c, phone: c.phone || '' }))),
+      title: 'Outstanding utang report',
+      subtitle: `As of ${today()} · Generated: ${today()}`,
+      columns, rows, totalColumn: 'balance',
+      csv: toCsv(columns, rows),
     };
   }
   throw new HttpError(400, 'Export type must be sales, inventory or credit');
