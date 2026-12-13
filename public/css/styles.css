@@ -163,6 +163,8 @@ table.tbl { width: max-content; min-width: 100%; border-collapse: separate; bord
 .tbl th:first-child, .tbl td:first-child { position: sticky; left: 0; background: var(--white); }
 .tbl th:first-child { z-index: 2; }
 .tbl td:first-child { z-index: 1; }
+.tbl-products th:first-child, .tbl-products td:first-child { position: static; z-index: auto; }
+.products-table-wrap { contain: layout paint; }
 .tbl tbody tr:last-child td { border-bottom: 0; }
 .tbl tbody tr:hover td { background: #fcfcfd; }
 .tbl tbody tr:hover td:first-child { background: #fcfcfd; }
@@ -238,6 +240,8 @@ input.sr-only:focus-visible + label { outline: 3px solid var(--gold); outline-of
 .modal-card { width: 100%; max-width: 600px; margin-top: 4vh; border-radius: var(--r-modal); box-shadow: 0 24px 60px rgba(25,54,91,.28); padding: 1.75rem; animation: pop 200ms ease; }
 .modal-card.wide { max-width: 780px; }
 .modal-card.small { max-width: 440px; }
+.modal-card.product-modal { display: flex; flex-direction: column; max-height: calc(100vh - 2.5rem); max-height: calc(100dvh - 2.5rem); overflow: hidden; }
+.product-modal > #m-b { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
 #toasts { position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 90; display: flex; flex-direction: column; gap: .6rem; max-width: calc(100vw - 2.5rem); }
@@ -303,6 +307,11 @@ input.sr-only:focus-visible + label { outline: 3px solid var(--gold); outline-of
   .auth-box .page-title { font-size: 30px; }
   .auth-foot { font-size: 13px; }
   .auth-resource-links { gap: 1rem; font-size: 13px; }
+  .overlay.overlay-product { padding: .5rem; }
+  .modal-card.product-modal { margin-top: 0; padding: 1rem; max-height: calc(100vh - 1rem); max-height: calc(100dvh - 1rem); }
+  .product-modal .photo-row { gap: .75rem; margin-bottom: 1rem; }
+  .product-modal .photo-prev .thumb { width: 72px; height: 72px; }
+  .product-modal .form-actions { gap: .5rem; }
 }
 
 .site-foot { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1.25rem 2.5rem; display: flex; gap: 1.5rem; flex-wrap: wrap; color: var(--mute); font-size: 13px; border-top: 1px solid var(--line); }

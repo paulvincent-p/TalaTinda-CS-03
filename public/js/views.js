@@ -268,6 +268,8 @@ function productForm(p, cats, onSaved) {
       ${p ? '' : field('Starting stock', (id, a) => `<input class="input" id="${id}" name="initial_stock" type="number" inputmode="numeric" min="0" step="1" value="0" ${a}>`, 'How many you have right now.')}
     </div><p class="form-error" role="alert"></p>
     <div class="form-actions"><button class="btn btn-light" type="button" id="cx">Cancel</button><button class="btn" type="submit" data-busy="Saving product…">Save product</button></div></form>`, { onClose: stopCamera });
+  body.closest('.modal-card').classList.add('product-modal');
+  body.closest('.overlay').classList.add('overlay-product');
   const f = $('#pf', body);
   const prev = () => {
     const url = imageData === undefined ? p?.image_url : imageData;
@@ -428,7 +430,7 @@ async function viewProducts(el, keep = false) {
       const a = $('#add2'); if (a) a.onclick = () => productForm(null, cats, reload);
       return;
     }
-    $('#t').innerHTML = `<div class="table-wrap"><table class="tbl"><caption class="sr-only">Products</caption><thead><tr><th scope="col">Product</th>${owner ? '<th scope="col" class="num">Cost</th>' : ''}<th scope="col" class="num">Price</th><th scope="col" class="num">Stock</th><th scope="col">Status</th>${owner ? '<th scope="col"><span class="sr-only">Actions</span></th>' : ''}</tr></thead><tbody>
+    $('#t').innerHTML = `<div class="table-wrap products-table-wrap"><table class="tbl tbl-products"><caption class="sr-only">Products</caption><thead><tr><th scope="col">Product</th>${owner ? '<th scope="col" class="num">Cost</th>' : ''}<th scope="col" class="num">Price</th><th scope="col" class="num">Stock</th><th scope="col">Status</th>${owner ? '<th scope="col"><span class="sr-only">Actions</span></th>' : ''}</tr></thead><tbody>
       ${rows.map((p) => `<tr ${p.archived ? 'style="opacity:.65"' : ''}><td><div class="cell-prod">${thumb(p)}<div class="min-0"><div class="strong">${esc(p.name)}</div><div class="sm text-mute">${esc(p.category_name || 'No category')}${p.barcode ? ' · ' + esc(p.barcode) : ''}</div></div></div></td>
       ${owner ? `<td class="num">${peso(p.cost_price)}</td>` : ''}<td class="num">${peso(p.selling_price)}</td><td class="num strong">${p.stock}</td>
       <td>${p.archived ? `<span class="badge badge-gray">${ic('archive')}Archived</span>` : stockBadge(p)}</td>
