@@ -35,7 +35,7 @@ Bawat Tinda, May Tala. A multi-store inventory, sales and credit (utang) ledger 
 - Multi-store accounts: anyone can register a store; each store only sees its own data
 - Products with categories, barcode, photo, cost and selling price, and low-stock alerts; add products by scanning a barcode with a supported device camera or entering it manually
 - Barcode lookup of product names from Open Food Facts (external API)
-- Sales screen with a cart, cash change calculator, and *cash, GCash or utang* payment (one database transaction per sale)
+- New Sale screen with camera barcode scanning or product search, a cart, cash change calculator, and *cash, GCash or utang* payment (one database transaction per sale)
 - GCash checkout for sales (Xendit test mode or simulated): the sale is recorded only after payment is confirmed
 - Customer utang ledger with partial and full payments, plus online payment links
 - Stock-in, corrections and a full stock movement history

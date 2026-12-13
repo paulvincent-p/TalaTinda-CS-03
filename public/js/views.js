@@ -59,12 +59,16 @@ async function viewSale(el) {
   const byId = new Map(products.map((p) => [p.id, p]));
   const cart = new Map();
   let cat = '', pay = 'cash', busy = false;
+  let cameraStream = null, scanTimer = null, scanning = false, cameraStarting = false, cameraAttempt = 0;
   const usedCats = cats.filter((c) => products.some((p) => p.category_id === c.id));
   const custOption = (c) => `<option value="${c.id}">${esc(c.name)}${c.balance > 0 ? ` (owes ${peso(c.balance)})` : ''}</option>`;
 
   el.innerHTML = pageHead('New sale', '', 'Tap a product to add it to the cart.') + `<div class="pos-layout">
     <section aria-label="Products">
-      <div class="input-wrap mb-4"><label class="sr-only" for="q">Search products</label>${ic('search')}<input id="q" class="input" type="search" placeholder="Search by name or type a barcode, then press Enter" autocomplete="off"></div>
+      <div class="sale-search mb-4"><div class="input-wrap"><label class="sr-only" for="q">Search products</label>${ic('search')}<input id="q" class="input" type="search" placeholder="Search by name or type a barcode, then press Enter" autocomplete="off"></div>
+        <button class="btn btn-light" id="sale-camera" type="button">${ic('camera')}Scan barcode</button></div>
+      <div class="camera-scanner hidden mb-4" id="sale-scanner"><video id="sale-video" muted playsinline aria-label="Live camera view for barcode scanning"></video>
+        <div class="row between"><p class="help" id="sale-cam-status" role="status" aria-live="polite">Point the camera at a product barcode.</p><button class="btn btn-light btn-sm" id="sale-stop" type="button">${ic('x')}Stop camera</button></div></div>
       <div class="chips mb-4" id="chips" role="group" aria-label="Filter by category"></div>
       <div class="pgrid" id="plist"></div></section>
     <section class="card sticky-card" id="cartp" aria-labelledby="cart-h">
@@ -145,6 +149,98 @@ async function viewSale(el) {
     cart.set(id, cur + 1); drawCart(); drawProducts(focusTile ? id : null);
   };
 
+  const stopSaleCamera = () => {
+    cameraAttempt++;
+    cameraStarting = false;
+    scanning = false;
+    clearTimeout(scanTimer);
+    scanTimer = null;
+    if (cameraStream) cameraStream.getTracks().forEach((track) => track.stop());
+    cameraStream = null;
+    const video = $('#sale-video');
+    if (video) video.srcObject = null;
+  };
+  const saleScanStatus = (message, error = false) => {
+    const status = $('#sale-cam-status');
+    status.className = error ? 'help neg' : 'help';
+    status.textContent = message;
+  };
+  const addScannedProduct = (barcode) => {
+    const product = products.find((p) => p.barcode === barcode);
+    if (!product) {
+      saleScanStatus(`No product matches barcode ${barcode}. Add it to Products first.`, true);
+      return;
+    }
+    if (product.stock < 1) {
+      saleScanStatus(`${product.name} is out of stock.`, true);
+      return;
+    }
+    if ((cart.get(product.id) || 0) >= product.stock) {
+      saleScanStatus(`Only ${product.stock} ${product.name} in stock; the cart already has that many.`, true);
+      return;
+    }
+    addToCart(product.id, false);
+    saleScanStatus(`Added ${product.name} to the cart.`);
+  };
+  const startSaleCamera = async () => {
+    const scanner = $('#sale-scanner'), video = $('#sale-video');
+    if (cameraStarting || cameraStream || scanning) return;
+    scanner.classList.remove('hidden');
+    if (!window.BarcodeDetector) {
+      saleScanStatus('Camera barcode scanning is not supported in this browser. You can type the barcode instead.', true);
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      saleScanStatus('Camera access is unavailable. Open this site over HTTPS or use a supported browser.', true);
+      return;
+    }
+    const attempt = ++cameraAttempt;
+    cameraStarting = true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' } } });
+      if (attempt !== cameraAttempt || !document.contains(video)) {
+        stream.getTracks().forEach((track) => track.stop());
+        if (attempt === cameraAttempt) cameraStarting = false;
+        return;
+      }
+      cameraStarting = false;
+      cameraStream = stream;
+      video.srcObject = stream;
+      await video.play();
+      if (!document.contains(video)) { stopSaleCamera(); return; }
+      const detector = new window.BarcodeDetector();
+      scanning = true;
+      saleScanStatus('Point the camera at a product barcode.');
+      const scan = async () => {
+        if (!scanning) return;
+        if (!document.contains(video)) { stopSaleCamera(); return; }
+        try {
+          const codes = await detector.detect(video);
+          const found = codes.find((code) => /^\d{8,14}$/.test(code.rawValue || ''));
+          if (found) {
+            stopSaleCamera();
+            addScannedProduct(found.rawValue);
+            return;
+          }
+          if (scanning) scanTimer = setTimeout(scan, 180);
+        } catch (error) {
+          stopSaleCamera();
+          saleScanStatus(`Could not scan this barcode: ${error.message}`, true);
+        }
+      };
+      scan();
+    } catch (error) {
+      if (attempt !== cameraAttempt) return;
+      cameraStarting = false;
+      stopSaleCamera();
+      saleScanStatus(error.name === 'NotAllowedError'
+        ? 'Camera permission was denied. Allow camera access or type the barcode instead.'
+        : `Could not start the camera: ${error.message}`, true);
+    }
+  };
+
+  $('#sale-camera').onclick = startSaleCamera;
+  $('#sale-stop').onclick = () => { stopSaleCamera(); $('#sale-scanner').classList.add('hidden'); };
   $('#q').oninput = () => drawProducts();
   $('#q').onkeydown = (e) => { if (e.key === 'Enter') { const code = $('#q').value.trim(); const m = products.find((p) => p.barcode && p.barcode === code && p.stock > 0) || matches().find((p) => p.stock > 0); if (m) { addToCart(m.id, false); $('#q').select(); } } };
   $('#chips').onclick = (e) => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; drawChips(); drawProducts(); } };
@@ -176,6 +272,7 @@ async function viewSale(el) {
   $('#mgo').onclick = () => $('#cartp').scrollIntoView({ behavior: smooth(), block: 'start' });
 
   $('#go').onclick = async () => {
+    stopSaleCamera();
     busy = true; refresh();
     const btn = $('#go'); btn.innerHTML = `${ic('loader-circle', 'spin')} Recording…`; $('#serr').innerHTML = '';
     const received = Number($('[name=rcv]').value) || 0;

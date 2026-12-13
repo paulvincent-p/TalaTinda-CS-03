@@ -198,6 +198,9 @@ input.sr-only:focus-visible + label { outline: 3px solid var(--gold); outline-of
 .export-format { width: auto; min-width: 190px; }
 
 /* POS */
+.sale-search { display: flex; align-items: stretch; gap: .5rem; min-width: 0; }
+.sale-search .input-wrap { flex: 1 1 0; min-width: 0; }
+.sale-search > .btn { flex: none; white-space: nowrap; }
 .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .85rem; }
 .ptile { position: relative; display: flex; flex-direction: column; gap: .5rem; padding: .6rem .6rem .75rem; text-align: left; background: var(--white); border: 1px solid var(--line); border-radius: 12px; transition: border-color var(--t), box-shadow var(--t), transform var(--t); }
 .ptile:hover:not(:disabled) { border-color: var(--gold); box-shadow: var(--shadow); }
@@ -208,6 +211,8 @@ input.sr-only:focus-visible + label { outline: 3px solid var(--gold); outline-of
 .ptile-row { display: flex; align-items: center; justify-content: space-between; gap: .4rem; flex-wrap: wrap; }
 .ptile-qty { position: absolute; top: .9rem; right: .9rem; min-width: 28px; height: 28px; padding: 0 .4rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--navy); color: #fff; font-weight: 700; font-size: 13px; border: 2px solid #fff; }
 @media (max-width: 560px) {
+  .sale-search { flex-wrap: wrap; }
+  .sale-search .input-wrap { flex-basis: 100%; }
   .pgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
   .ptile { gap: .3rem; padding: .45rem; }
   .ptile-name { font-size: 12px; min-height: 2.6em; }
