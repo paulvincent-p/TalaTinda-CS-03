@@ -193,7 +193,7 @@ Real secrets live only in .env (ignored by Git) and in Render's environment sett
 
 Schema: [src/db/schema.sql](src/db/schema.sql). The tables are created automatically on start.
 
-mermaid
+```mermaid
 erDiagram
   stores ||--o{ users : has
   stores ||--o{ products : has
@@ -206,7 +206,8 @@ erDiagram
   customers ||--o{ credit_transactions : owes
   customers ||--o{ payments : pays_with
   users ||--o{ sales : records
-  sales ||--o| sale_payment_checkouts : paid_by
+  sales ||--o{ sale_payment_checkouts : paid_by
+```
 
 *Seed:* npm run seed (also automatic on an empty database). It is deterministic and uses made-up names. Every password is stored as a scrypt hash.
 
